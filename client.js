@@ -792,7 +792,7 @@ window.__ModuleLoader__.load({
 
     /** @param {number} value */
     function formatNumber(value) {
-      return new Intl.NumberFormat('pt-BR').format(value);
+      return new Intl.NumberFormat().format(value);
     }
 
     /** Linha de uma skill. */

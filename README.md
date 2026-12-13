@@ -5,50 +5,112 @@ liga e desliga, mostra o conteúdo, cria, edita, importa, guarda na lixeira e
 organiza em categorias com notas.
 
 Substitui o uso conjunto de `@linxin666/dsh-client-ui-skill-explorer` e
-`@michengai/dsh-skills-manager` neste perfil, sem telemetria e sem
-dependências de tempo de execução.
+`@michengai/dsh-skills-manager` neste perfil. Sem telemetria, sem chamada de
+rede e sem dependências de tempo de execução.
 
-## Recursos
+## O que ele faz
 
-- Lista agrupada pela origem oficial (projeto `.dsh`, projeto `.agents`,
-  custom, usuário `.dsh`, usuário `.agents`, bundled, runtime e plugins),
-  buscando pelo nome primeiro.
-- Facetas de origem, estado e marcas, com dobra por grupo.
-- Ler o `SKILL.md` inteiro em uma janela de detalhe, com botão de copiar.
-- Ligar e desligar a invocação pelo modelo, reescrevendo
-  `disable-model-invocation` e confirmando o efeito pelo registro oficial.
-- Criar, editar e importar skills de uma pasta do host ou de um arquivo zip.
-- Lixeira central com restauração e expurgo.
-- Categorias com arrastar, notas por skill, ordem estável e interruptor de
-  categoria inteira.
-- Custo estimado em tokens por skill e total do que fica sempre no prompt.
-- Pastas de outros agentes (Claude, Codex, Copilot, Cursor, Gemini, Windsurf,
-  Qoder, Trae) aparecem somente para leitura e podem ser copiadas para o DSH.
+- **Lista unificada pela origem oficial**: projeto `.dsh/skills`, projeto
+  `.agents/skills`, pastas customizadas, usuário `~/.dsh/skills`, usuário
+  `~/.agents/skills`, embutidas do DSH, runtime e skills de plugins. O nome
+  duplicado segue o mesmo rank que o modelo recebe.
+- **Busca e filtros**: busca por nome e descrição (nome primeiro), facetas de
+  origem, estado e marcas, dobra por grupo e seletor de workspace.
+- **Detalhe**: lê o `SKILL.md` inteiro, mostra caminho, origem e custo
+  estimado em tokens, com botão de copiar.
+- **Ligar e desligar**: reescreve `disable-model-invocation` no arquivo,
+  confirma o efeito no registro oficial e desfaz quando o DSH não confirma.
+- **Criar, editar e importar**: formulário de criação em três destinos,
+  edição em linha que preserva nome, local e estado de invocação, importação
+  de pasta do host ou de arquivo `.zip`.
+- **Lixeira**: exclusão vai para uma lixeira central com restauração e
+  expurgo; nada é sobrescrito.
+- **Categorias e notas**: crie categorias, arraste uma skill para uma delas,
+  filtre por categoria, reordene e escreva uma nota por skill.
+- **Pastas de outros agentes**: Claude Code, Codex, GitHub Copilot, Cursor,
+  Google Antigravity, Windsurf, Qoder e Trae aparecem somente para leitura.
+- **Custo em tokens**: estimativa por skill (descrição mais quando usar) e
+  total do que fica sempre no prompt.
 
 ## Instalação
 
-O plugin é local, ligado ao perfil por `link:`:
+O plugin é local, ligado ao perfil por `link:`.
 
 ```sh
 cd ~/.dsh/profiles/web
 pnpm add "link:/root/Ambiente/dsh-skill-hub"
 ```
 
-E a lista `dsh.profile.bundles` do `package.json` do perfil precisa conter
-`dsh-skill-hub`. Depois disso, recarregue a página do DSH.
+A lista `dsh.profile.bundles` do `package.json` do perfil precisa conter
+`dsh-skill-hub`. Depois, recarregue a página do DSH. A linha **Central de
+Skills** aparece na barra lateral.
+
+## Configuração
+
+| Campo | Padrão | Uso |
+| --- | --- | --- |
+| `language` | `pt-BR` | idioma preferido da interface |
+| `dataDir` | vazio | estado e lixeira; vazio usa `$DSH_HOME/dsh-skill-hub` |
+| `extraAgents` | `true` | listar pastas de outros agentes, somente leitura |
+| `extraAgentDirs` | `[]` | raízes extras `{ id, label, path }` |
+| `createTargets` | usuário DSH, usuário agentes, projeto DSH | destinos do formulário |
+| `maxBodyBytes` | `65536` | limite de uma skill |
+| `trashKeepDays` | `0` | reservado para expurgo automático; zero mantém |
+
+## Rotas
+
+Todas sob `/skill-hub`, somente loopback (socket local, Host local e mesma
+origem do navegador). Nenhuma rota aceita caminho arbitrário: a identidade é o
+nome, e o caminho vem de uma nova resolução no registro oficial.
+
+| Rota | Método | Uso |
+| --- | --- | --- |
+| `/health` | GET | sonda |
+| `/list` | GET | catálogo com workspaces e grupos |
+| `/read` | GET | corpo de uma skill |
+| `/toggle` | POST | ligar ou desligar |
+| `/create` | POST | criar |
+| `/update` | POST | editar |
+| `/import` | POST | importar pasta ou zip |
+| `/delete` | POST | mover para a lixeira |
+| `/trash` | GET | listar a lixeira |
+| `/trash/restore` | POST | restaurar |
+| `/trash/purge` | POST | apagar para sempre |
+| `/state` | GET, POST | categorias, ordem e notas |
+
+## Onde ficam os dados
+
+- Estado do painel: `$DSH_HOME/dsh-skill-hub/state.json`, gravado por troca
+  atômica. Documento corrompido degrada para o estado vazio.
+- Lixeira: `$DSH_HOME/dsh-skill-hub/trash/<id>/`, com `meta.json` e o conteúdo
+  movido.
+
+## Limites e recusas
+
+- Corpo de skill: 64 KB.
+- Importação por zip: 4 MB de arquivo, 512 entradas, 64 KB por `SKILL.md` e
+  4 MB de texto expandido. Zip64, entrada cifrada, compressão desconhecida e
+  caminho que escapa são recusados com o nome da entrada.
+- Importação e criação nunca sobrescrevem: skill existente é pulada.
+- Skill ligada por symlink não é excluída.
+- Skill embutida ou fornecida por plugin aparece com selo e sem interruptor,
+  para não fingir um controle que o DSH não obedece.
 
 ## Privacidade
 
-O plugin não faz chamada de rede. Nenhum dado sai desta máquina: o catálogo
-vem do registro local de skills, e o estado do painel fica em
-`$DSH_HOME/dsh-skill-hub/state.json`.
+O plugin não faz chamada de rede. Nada sai desta máquina: o catálogo vem do
+registro local de skills, e o estado fica em `$DSH_HOME/dsh-skill-hub`.
 
-## Limites
+## Desenvolvimento
 
-- Corpo de skill: 64 KB.
-- Importação por zip: 4 MB de arquivo, 512 entradas, 4 MB de texto expandido.
-- Nenhuma escrita aceita caminho arbitrário: a rota resolve a identidade pelo
-  registro antes de tocar o arquivo.
+```sh
+node --test test/*.test.mjs
+```
+
+Depois de mudar `client.js` ou o host, desligue e religue só a entrada do
+plugin no gerenciador de plugins e recarregue a página. Nesta versão do DSH o
+host também é recarregado ao religar a entrada; a rota `/skill-hub/health`
+devolve `loadedAt` para conferir.
 
 ## Atribuição
 

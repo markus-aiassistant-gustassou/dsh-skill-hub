@@ -57,3 +57,10 @@ test('o cliente não manda nada para fora da máquina', () => {
     assert.equal(CLIENT.includes(needle), false, `cliente contém ${needle}`);
   }
 });
+
+test('o cliente não injeta HTML e expõe o interruptor acessível', () => {
+  assert.equal(CLIENT.includes('dangerouslySetInnerHTML'), false);
+  assert.match(CLIENT, /role: 'switch'/);
+  assert.match(CLIENT, /'aria-checked': skill\.modelInvocable/);
+  assert.match(CLIENT, /aria-modal/);
+});
