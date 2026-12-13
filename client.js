@@ -130,6 +130,18 @@ window.__ModuleLoader__.load({
       saved: 'Saved',
       importDone: 'Import finished',
       requiredFields: 'Name and description are required.',
+      trash: 'Trash',
+      deleteSkill: 'Delete',
+      deleteTitle: 'Delete skill',
+      deleteConfirm: 'Move "{name}" to the trash? You can restore it later.',
+      confirm: 'Confirm',
+      restore: 'Restore',
+      purge: 'Delete forever',
+      purgeAgain: 'Click again to confirm',
+      restored: 'Restored',
+      purged: 'Deleted forever',
+      emptyTrash: 'The trash is empty.',
+      trashHint: 'Deleted skills stay here until you delete them forever.',
     };
 
     const ptBR = {
@@ -234,6 +246,18 @@ window.__ModuleLoader__.load({
       saved: 'Salvo',
       importDone: 'Importação concluída',
       requiredFields: 'Nome e descrição são obrigatórios.',
+      trash: 'Lixeira',
+      deleteSkill: 'Excluir',
+      deleteTitle: 'Excluir skill',
+      deleteConfirm: 'Mover "{name}" para a lixeira? Dá para restaurar depois.',
+      confirm: 'Confirmar',
+      restore: 'Restaurar',
+      purge: 'Apagar para sempre',
+      purgeAgain: 'Clique de novo para confirmar',
+      restored: 'Restaurada',
+      purged: 'Apagada para sempre',
+      emptyTrash: 'A lixeira está vazia.',
+      trashHint: 'Skills excluídas ficam aqui até você apagar para sempre.',
     };
 
     const GROUP_KEYS = {
@@ -710,7 +734,7 @@ window.__ModuleLoader__.load({
 
     /** Linha de uma skill. */
     function Row(props) {
-      const { skill, t, onDetail, onToggle, onEdit, busy } = props;
+      const { skill, t, onDetail, onToggle, onEdit, onDelete, busy } = props;
       const badges = [];
       if (!skill.modelInvocable) badges.push(h('span', { key: 'off', style: styles.badgeOff }, t('disabled')));
       if (skill.fileState === 'virtual') badges.push(h('span', { key: 'nofile', style: styles.badge }, t('markNoFile')));
@@ -781,6 +805,18 @@ window.__ModuleLoader__.load({
                 t('edit'),
               )
             : null,
+          skill.fileState === 'editable' && !skill.linked
+            ? h(
+                'button',
+                {
+                  type: 'button',
+                  style: styles.buttonSmall,
+                  onClick: () => onDelete(skill),
+                  'aria-label': `${t('deleteSkill')}: ${skill.name}`,
+                },
+                t('deleteSkill'),
+              )
+            : null,
           h(
             'button',
             {
@@ -797,7 +833,7 @@ window.__ModuleLoader__.load({
 
     /** Grupo de origem, dobrável. */
     function Group(props) {
-      const { group, skills, open, onToggle, t, onDetail, onToggleSkill, onEdit, busy } = props;
+      const { group, skills, open, onToggle, t, onDetail, onToggleSkill, onEdit, onDelete, busy } = props;
       const label = groupLabel(group.id, t);
       return h(
         'section',
@@ -827,6 +863,7 @@ window.__ModuleLoader__.load({
                 onDetail,
                 onToggle: onToggleSkill,
                 onEdit,
+                onDelete,
                 busy: busy[skill.name] === true,
               }),
             )
@@ -1363,6 +1400,142 @@ window.__ModuleLoader__.load({
       );
     }
 
+    /** Confirmação simples. */
+    function ConfirmDialog(props) {
+      const { title, message, confirmLabel, t, onClose, onConfirm, busy } = props;
+      return h(
+        Modal,
+        {
+          title,
+          t,
+          onClose,
+          footer: h(
+            React.Fragment,
+            null,
+            h('button', { type: 'button', style: styles.button, onClick: onClose }, t('cancel')),
+            h(
+              'button',
+              { type: 'button', style: styles.button, onClick: onConfirm, disabled: busy === true },
+              busy === true ? t('saving') : confirmLabel,
+            ),
+          ),
+        },
+        h('p', { style: { margin: 0, fontSize: '13px', lineHeight: 1.6 } }, message),
+      );
+    }
+
+    /** Lista da lixeira com restaurar e expurgar. */
+    function TrashDialog(props) {
+      const { t, onClose, onChanged } = props;
+      const [state, setState] = React.useState({ phase: 'loading', entries: [], error: undefined });
+      const [busy, setBusy] = React.useState({});
+      const [confirming, setConfirming] = React.useState(undefined);
+
+      const load = React.useCallback(async () => {
+        try {
+          const data = await request('/trash');
+          setState({ phase: 'ready', entries: Array.isArray(data?.entries) ? data.entries : [] });
+        } catch (problem) {
+          setState({ phase: 'error', entries: [], error: problem?.message ?? String(problem) });
+        }
+      }, []);
+
+      React.useEffect(() => {
+        load();
+      }, [load]);
+
+      const act = async (kind, id) => {
+        setBusy((current) => ({ ...current, [id]: true }));
+        try {
+          await request(`/trash/${kind}`, { method: 'POST', body: { id } });
+          setConfirming(undefined);
+          await load();
+          onChanged();
+        } catch (problem) {
+          setState((current) => ({ ...current, error: problem?.message ?? String(problem) }));
+        } finally {
+          setBusy((current) => {
+            const next = { ...current };
+            delete next[id];
+            return next;
+          });
+        }
+      };
+
+      const formatDate = (value) => {
+        const date = new Date(value);
+        return Number.isNaN(date.getTime()) ? String(value) : date.toLocaleString();
+      };
+
+      return h(
+        Modal,
+        { title: t('trash'), t, onClose, footer: null },
+        state.error === undefined ? null : h('p', { style: styles.formError }, state.error),
+        h('p', { style: styles.hint }, t('trashHint')),
+        state.phase === 'loading'
+          ? h('p', { style: styles.emptyHint }, t('loading'))
+          : state.entries.length === 0
+            ? h('p', { style: styles.emptyHint }, t('emptyTrash'))
+            : h(
+                'div',
+                { style: { display: 'flex', flexDirection: 'column', gap: '8px' } },
+                ...state.entries.map((entry) =>
+                  h(
+                    'div',
+                    {
+                      key: entry.id,
+                      style: {
+                        ...styles.resultBlock,
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        gap: '12px',
+                      },
+                      'data-skill-hub-trash-entry': entry.id,
+                    },
+                    h(
+                      'div',
+                      { style: { minWidth: 0 } },
+                      h('strong', { style: { fontSize: '13px' } }, entry.name),
+                      h(
+                        'div',
+                        { style: { ...styles.hint, wordBreak: 'break-all' } },
+                        `${entry.originalPath} · ${formatDate(entry.trashedAt)}`,
+                      ),
+                    ),
+                    h(
+                      'div',
+                      { style: { display: 'flex', gap: '6px', flexShrink: 0 } },
+                      h(
+                        'button',
+                        {
+                          type: 'button',
+                          style: styles.buttonSmall,
+                          disabled: busy[entry.id] === true,
+                          onClick: () => act('restore', entry.id),
+                        },
+                        t('restore'),
+                      ),
+                      h(
+                        'button',
+                        {
+                          type: 'button',
+                          style: styles.buttonSmall,
+                          disabled: busy[entry.id] === true,
+                          onClick: () => {
+                            if (confirming === entry.id) act('purge', entry.id);
+                            else setConfirming(entry.id);
+                          },
+                        },
+                        confirming === entry.id ? t('purgeAgain') : t('purge'),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+      );
+    }
+
     /** Página principal. */
     function Panel(props) {
       const t = props.t;
@@ -1565,6 +1738,16 @@ window.__ModuleLoader__.load({
               'button',
               {
                 type: 'button',
+                style: styles.button,
+                onClick: () => setDialog({ kind: 'trash' }),
+                'data-skill-hub-action': 'trash',
+              },
+              t('trash'),
+            ),
+            h(
+              'button',
+              {
+                type: 'button',
                 style: { ...styles.button, opacity: refreshing ? 0.6 : 1 },
                 onClick: refreshing ? undefined : () => load(cwd),
                 disabled: refreshing,
@@ -1736,6 +1919,7 @@ window.__ModuleLoader__.load({
                       onDetail: setDetail,
                       onToggleSkill: onToggle,
                       onEdit: (skill) => setDialog({ kind: 'edit', skill }),
+                      onDelete: (skill) => setDialog({ kind: 'delete', skill }),
                       busy,
                     }),
                   ),
@@ -1777,13 +1961,41 @@ window.__ModuleLoader__.load({
                     load(cwd);
                   },
                 })
-              : h(ImportForm, {
-                  t,
-                  targets,
-                  cwd,
-                  onClose: () => setDialog(undefined),
-                  onDone: () => load(cwd),
-                }),
+              : dialog.kind === 'delete'
+                ? h(ConfirmDialog, {
+                    title: t('deleteTitle'),
+                    message: t('deleteConfirm').replace('{name}', dialog.skill.name),
+                    confirmLabel: t('deleteSkill'),
+                    t,
+                    onClose: () => setDialog(undefined),
+                    onConfirm: async () => {
+                      try {
+                        await request('/delete', {
+                          method: 'POST',
+                          body: { name: dialog.skill.name, cwd: dialog.skill.workspaceRoot },
+                        });
+                        setDialog(undefined);
+                        setNotice(undefined);
+                        await load(cwd);
+                      } catch (problem) {
+                        setDialog(undefined);
+                        setNotice(problem?.message ?? String(problem));
+                      }
+                    },
+                  })
+                : dialog.kind === 'trash'
+                  ? h(TrashDialog, {
+                      t,
+                      onClose: () => setDialog(undefined),
+                      onChanged: () => load(cwd),
+                    })
+                  : h(ImportForm, {
+                      t,
+                      targets,
+                      cwd,
+                      onClose: () => setDialog(undefined),
+                      onDone: () => load(cwd),
+                    }),
 
         detail === undefined
           ? null

@@ -15,7 +15,8 @@ import { join } from 'node:path';
 import { Config, resolveConfig } from './lib/config.js';
 import { createRoutes, PREFIX } from './lib/routes.js';
 import { resolveTargets } from './lib/catalog.js';
-import { createSkill, setModelInvocable, updateSkill } from './lib/mutations.js';
+import { createSkill, removeSkill, setModelInvocable, updateSkill } from './lib/mutations.js';
+import { createTrash } from './lib/trash.js';
 import { importSkills } from './lib/import-skills.js';
 
 const VERSION = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')).version;
@@ -60,7 +61,13 @@ export function apply(ctx, applied) {
     create: (input) => createSkill(deps, input),
     update: (input) => updateSkill(deps, input),
     importSkills: (input) => importSkills(deps, input),
+    deleteSkill: (input) => removeSkill({ ...deps, trash }, input),
+    trashList: () => trash.list(),
+    trashRestore: (id) => trash.restore(id),
+    trashPurge: (id) => trash.purge(id),
   };
+
+  const trash = createTrash({ dir: join(dataDir, 'trash'), logger });
 
   const handler = createRoutes(deps);
 
