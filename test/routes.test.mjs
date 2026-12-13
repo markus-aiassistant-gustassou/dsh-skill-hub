@@ -233,3 +233,17 @@ test('método não aceito no estado responde 405', async () => {
   const result = await call(handler, makeReq('DELETE', `${PREFIX}/state`));
   assert.equal(result.status, 405);
 });
+
+test('GET /skill-hub/config devolve o resumo editável', async () => {
+  const deps = catalogDeps({
+    stateGet: async () => ({ language: 'en', options: { extraAgents: false } }),
+  });
+  const handler = createRoutes(deps);
+  const result = await call(handler, makeReq('GET', `${PREFIX}/config`));
+  assert.equal(result.status, 200);
+  assert.equal(result.body.version, '0.1.0');
+  assert.equal(result.body.language, 'en');
+  assert.equal(result.body.extraAgents, false);
+  assert.equal(result.body.maxBodyBytes, 65536);
+  assert.deepEqual(result.body.createTargets, []);
+});

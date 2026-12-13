@@ -230,3 +230,21 @@ test('findProjectRoot sobe até o ancestral com .git', () => {
   mkdirSync(solto);
   assert.equal(findProjectRoot(solto), solto);
 });
+
+test('o override do painel desliga as pastas de outros agentes', async () => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'hub-extra-off-'));
+  mkdirSync(path.join(dir, 'boa'));
+  writeFileSync(
+    path.join(dir, 'boa', 'SKILL.md'),
+    '---\nname: boa\ndescription: veio do Claude\n---\n',
+  );
+  const { deps } = setup(
+    { '/obra/a': [], '/obra/b': [] },
+    {
+      config: { extraAgents: true, extraAgentDirs: [{ id: 'claude', label: 'Claude', path: dir }] },
+      overrides: () => ({ extraAgents: false }),
+    },
+  );
+  const catalog = await collectCatalog(deps, { cwd: '/obra/a' });
+  assert.equal(catalog.skills.filter((skill) => skill.extraAgent === 'claude').length, 0);
+});

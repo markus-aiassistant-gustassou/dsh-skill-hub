@@ -27,6 +27,10 @@ window.__ModuleLoader__.load({
     const BASE = '/skill-hub';
     /** Chave das preferências de visualização no navegador. */
     const VIEW_KEY = 'dsh-skill-hub:view';
+    /** Preferência de idioma do painel, por navegador. */
+    const LANG_KEY = 'dsh-skill-hub:language';
+    /** Nome do pacote no perfil; o botão de configurações abre a página dele. */
+    const PACKAGE_NAME = 'dsh-skill-hub';
 
     const en = {
       panel: 'Central de Skills',
@@ -42,6 +46,7 @@ window.__ModuleLoader__.load({
       errorTitle: 'Could not load the skill list',
       retry: 'Try again',
       version: 'Version {value}',
+      versionLabel: 'Version',
       search: 'Search skills',
       searchPlaceholder: 'Name or description',
       clearSearch: 'Clear search',
@@ -130,6 +135,18 @@ window.__ModuleLoader__.load({
       saved: 'Saved',
       importDone: 'Import finished',
       requiredFields: 'Name and description are required.',
+      settings: 'Settings',
+      language: 'Language',
+      settingsMissing: 'The plugin panel is not available here. Open Plugins in the sidebar and choose Central de Skills.',
+      settingsTitle: 'Central de Skills settings',
+      settingsLanguage: 'Default language',
+      settingsExtraAgents: 'Show skills from other agents (read-only)',
+      settingsExtraHint: 'Claude Code, Codex, GitHub Copilot, Cursor, Google Antigravity, Windsurf, Qoder and Trae.',
+      settingsDataDir: 'Data folder',
+      settingsLimit: 'Limit per skill',
+      settingsNote: 'Custom folders and creation targets are set in the profile patch.',
+      settingsSaved: 'Saved',
+      settingsError: 'Could not save',
       trash: 'Trash',
       deleteSkill: 'Delete',
       deleteTitle: 'Delete skill',
@@ -174,6 +191,7 @@ window.__ModuleLoader__.load({
       errorTitle: 'Não foi possível carregar a lista de skills',
       retry: 'Tentar de novo',
       version: 'Versão {value}',
+      versionLabel: 'Versão',
       search: 'Buscar skills',
       searchPlaceholder: 'Nome ou descrição',
       clearSearch: 'Limpar busca',
@@ -262,6 +280,18 @@ window.__ModuleLoader__.load({
       saved: 'Salvo',
       importDone: 'Importação concluída',
       requiredFields: 'Nome e descrição são obrigatórios.',
+      settings: 'Configurações',
+      language: 'Idioma',
+      settingsMissing: 'O painel de plugins não está disponível aqui. Abra Plugins na barra lateral e escolha Central de Skills.',
+      settingsTitle: 'Configurações da Central de Skills',
+      settingsLanguage: 'Idioma padrão',
+      settingsExtraAgents: 'Mostrar skills de outros agentes (somente leitura)',
+      settingsExtraHint: 'Claude Code, Codex, GitHub Copilot, Cursor, Google Antigravity, Windsurf, Qoder e Trae.',
+      settingsDataDir: 'Pasta de dados',
+      settingsLimit: 'Limite por skill',
+      settingsNote: 'Pastas customizadas e destinos de criação ficam no patch do perfil.',
+      settingsSaved: 'Salvo',
+      settingsError: 'Não foi possível salvar',
       trash: 'Lixeira',
       deleteSkill: 'Excluir',
       deleteTitle: 'Excluir skill',
@@ -317,6 +347,23 @@ window.__ModuleLoader__.load({
     /** Grupos que já nascem abertos na primeira visita. */
     const OPEN_BY_DEFAULT = new Set(['project-dsh', 'project-agents', 'custom', 'user-dsh', 'user-agents']);
 
+    /** Idioma escolhido neste navegador, quando válido. */
+    function storedLanguage() {
+      try {
+        const value = localStorage.getItem(LANG_KEY);
+        return value === 'en' || value === 'pt-BR' ? value : undefined;
+      } catch {
+        return undefined;
+      }
+    }
+
+    /** Traduz uma chave no idioma escolhido, com português como reserva. */
+    function translate(language, key) {
+      const dict = language === 'en' ? en : ptBR;
+      const value = dict[key];
+      return value === undefined ? ptBR[key] ?? key : value;
+    }
+
     const styles = {
       page: {
         display: 'flex',
@@ -343,7 +390,19 @@ window.__ModuleLoader__.load({
         color: 'var(--dsw-alias-label-secondary)',
         maxWidth: '66ch',
       },
-      headerActions: { display: 'flex', alignItems: 'center', gap: '8px' },
+      headerActions: { display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', justifyContent: 'flex-end' },
+      buttonIcon: {
+        display: 'inline-flex',
+        alignItems: 'center',
+        gap: '6px',
+        border: '1px solid var(--dsw-alias-border-l1)',
+        background: 'var(--dsw-alias-bg-layer-1)',
+        color: 'var(--dsw-alias-label-primary)',
+        borderRadius: '8px',
+        padding: '6px 12px',
+        fontSize: '13px',
+        cursor: 'pointer',
+      },
       button: {
         border: '1px solid var(--dsw-alias-border-l1)',
         background: 'var(--dsw-alias-bg-layer-1)',
@@ -713,6 +772,21 @@ window.__ModuleLoader__.load({
         }),
         h('path', {
           d: 'M11.9 9.6v3.2M10.3 11.2h3.2',
+          stroke: 'currentColor',
+          strokeWidth: 1.3,
+          strokeLinecap: 'round',
+        }),
+      );
+    }
+
+    /** Engrenagem do botão de configurações. */
+    function GearIcon() {
+      return h(
+        'svg',
+        { width: 14, height: 14, viewBox: '0 0 16 16', fill: 'none', 'aria-hidden': 'true' },
+        h('circle', { cx: 8, cy: 8, r: 2.1, stroke: 'currentColor', strokeWidth: 1.3 }),
+        h('path', {
+          d: 'M8 1.6v1.8M8 12.6v1.8M1.6 8h1.8M12.6 8h1.8M3.5 3.5l1.3 1.3M11.2 11.2l1.3 1.3M12.5 3.5l-1.3 1.3M4.8 11.2l-1.3 1.3',
           stroke: 'currentColor',
           strokeWidth: 1.3,
           strokeLinecap: 'round',
@@ -1879,9 +1953,121 @@ window.__ModuleLoader__.load({
       );
     }
 
+    /** Seção de configurações deste bundle no painel de Plugins. */
+    function BundleSettings(props) {
+      const appCtx = props.ctx;
+      const initialLanguage = storedLanguage();
+      const [language, setLanguage] = React.useState(initialLanguage ?? 'pt-BR');
+      const [info, setInfo] = React.useState(undefined);
+      const [phase, setPhase] = React.useState('loading');
+      const [error, setError] = React.useState(undefined);
+      const t = React.useCallback((key) => translate(language, key), [language]);
+
+      React.useEffect(() => {
+        let alive = true;
+        request('/config')
+          .then((data) => {
+            if (!alive) return;
+            setInfo(data);
+            setPhase('ready');
+            if (initialLanguage === undefined && (data?.language === 'en' || data?.language === 'pt-BR')) {
+              setLanguage(data.language);
+            }
+          })
+          .catch((problem) => {
+            if (!alive) return;
+            setError(problem?.message ?? String(problem));
+            setPhase('ready');
+          });
+        return () => {
+          alive = false;
+        };
+      }, [initialLanguage]);
+
+      const saveLanguage = async (next) => {
+        setLanguage(next);
+        try {
+          localStorage.setItem(LANG_KEY, next);
+        } catch {
+          /* sem armazenamento: vale nesta visita */
+        }
+        setError(undefined);
+        try {
+          await request('/state', { method: 'POST', body: { op: 'language', language: next } });
+        } catch (problem) {
+          setError(problem?.message ?? String(problem));
+        }
+      };
+
+      const saveExtraAgents = async (checked) => {
+        setError(undefined);
+        setPhase('saving');
+        try {
+          await request('/state', { method: 'POST', body: { op: 'options', extraAgents: checked } });
+          setInfo((current) => (current === undefined ? current : { ...current, extraAgents: checked }));
+          setPhase('saved');
+          setTimeout(() => setPhase('ready'), 2200);
+        } catch (problem) {
+          setError(problem?.message ?? String(problem));
+          setPhase('ready');
+        }
+      };
+
+      return h(
+        'section',
+        { style: { padding: '4px 0 12px', maxWidth: '720px' }, 'data-skill-hub-settings': true },
+        h('h2', { style: { margin: '0 0 10px', fontSize: '16px' } }, t('settingsTitle')),
+        error === undefined ? null : h('p', { style: styles.formError, role: 'alert' }, error),
+        h(
+          'label',
+          { style: styles.formRow },
+          h('span', { style: styles.formLabel }, t('settingsLanguage')),
+          h(
+            'select',
+            {
+              style: styles.formInput,
+              value: language,
+              onChange: (event) => saveLanguage(event.target.value),
+              'data-skill-hub-setting': 'language',
+            },
+            h('option', { value: 'pt-BR' }, 'Português'),
+            h('option', { value: 'en' }, 'English'),
+          ),
+        ),
+        h(
+          'label',
+          { style: { ...styles.formRow, flexDirection: 'row', alignItems: 'center', gap: '8px', marginTop: '10px' } },
+          h('input', {
+            type: 'checkbox',
+            checked: info?.extraAgents !== false,
+            disabled: phase === 'loading' || phase === 'saving',
+            onChange: (event) => saveExtraAgents(event.target.checked),
+            'data-skill-hub-setting': 'extraAgents',
+          }),
+          h('span', { style: styles.formLabel }, t('settingsExtraAgents')),
+        ),
+        h('p', { style: { ...styles.hint, margin: '4px 0 12px' } }, t('settingsExtraHint')),
+        h(
+          'dl',
+          { style: { display: 'grid', gridTemplateColumns: 'max-content 1fr', gap: '4px 14px', fontSize: '12px', margin: 0 } },
+          h('dt', { style: styles.formLabel }, t('versionLabel')),
+          h('dd', { style: { margin: 0 } }, info?.version ?? '…'),
+          h('dt', { style: styles.formLabel }, t('settingsDataDir')),
+          h('dd', { style: { margin: 0, wordBreak: 'break-all' } }, info?.dataDir ?? '…'),
+          h('dt', { style: styles.formLabel }, t('settingsLimit')),
+          h('dd', { style: { margin: 0 } }, `${info?.maxBodyBytes ?? 65536} bytes`),
+        ),
+        h('p', { style: { ...styles.hint, marginTop: '12px' } }, t('settingsNote')),
+        phase === 'saved' ? h('p', { style: { ...styles.hint, color: 'var(--dsw-alias-label-primary)' } }, t('settingsSaved')) : null,
+      );
+    }
+
     /** Página principal. */
     function Panel(props) {
-      const t = props.t;
+      const appCtx = props.appCtx;
+      const initialLanguage = storedLanguage();
+      const [language, setLanguage] = React.useState(initialLanguage ?? 'pt-BR');
+      const t = React.useCallback((key) => translate(language, key), [language]);
       const initialView = React.useRef(readView());
       const [cwd, setCwd] = React.useState('');
       const [search, setSearch] = React.useState('');
@@ -1934,6 +2120,9 @@ window.__ModuleLoader__.load({
                 categories: Array.isArray(data?.categories) ? data.categories : [],
                 assignments: data?.assignments ?? {},
               });
+              if (initialLanguage === undefined && (data?.language === 'en' || data?.language === 'pt-BR')) {
+                setLanguage(data.language);
+              }
             }
           })
           .catch(() => undefined);
@@ -1946,6 +2135,28 @@ window.__ModuleLoader__.load({
         if (categoryFilter === 'all' || categoryFilter === 'none') return;
         if (!store.categories.some((category) => category.id === categoryFilter)) setCategoryFilter('all');
       }, [store.categories, categoryFilter]);
+
+      const changeLanguage = (next) => {
+        setLanguage(next);
+        try {
+          localStorage.setItem(LANG_KEY, next);
+        } catch {
+          /* navegador sem armazenamento: vale só nesta visita */
+        }
+        request('/state', { method: 'POST', body: { op: 'language', language: next } }).catch(
+          () => undefined,
+        );
+      };
+
+      const openSettings = () => {
+        const navigation =
+          appCtx && typeof appCtx.get === 'function' ? appCtx.get('pluginNavigation') : null;
+        if (navigation && typeof navigation.openBundle === 'function') {
+          navigation.openBundle(PACKAGE_NAME);
+          return;
+        }
+        setNotice(t('settingsMissing'));
+      };
 
       const applyOp = async (body) => {
         const next = await request('/state', { method: 'POST', body });
@@ -2114,6 +2325,31 @@ window.__ModuleLoader__.load({
           h(
             'div',
             { style: styles.headerActions },
+            h(
+              'select',
+              {
+                value: language,
+                style: { ...styles.select, maxWidth: '150px' },
+                'aria-label': t('language'),
+                onChange: (event) => changeLanguage(event.target.value),
+                'data-skill-hub-language': true,
+              },
+              h('option', { value: 'pt-BR' }, 'Português'),
+              h('option', { value: 'en' }, 'English'),
+            ),
+            h(
+              'button',
+              {
+                type: 'button',
+                style: styles.buttonIcon,
+                onClick: openSettings,
+                title: t('settings'),
+                'aria-label': t('settings'),
+                'data-skill-hub-action': 'settings',
+              },
+              h(GearIcon),
+              t('settings'),
+            ),
             h(
               'button',
               {
@@ -2444,8 +2680,14 @@ window.__ModuleLoader__.load({
       );
       ctx.slots.inject('main', () =>
         ctx.slots.register(
-          { name: 'main', key: PANEL_ID, locale: NS, inject: () => ({ t }) },
+          { name: 'main', key: PANEL_ID, locale: NS, inject: () => ({ t, appCtx: ctx }) },
           Panel,
+        ),
+      );
+      ctx.slots.inject('plugins.bundle.config', () =>
+        ctx.slots.register(
+          { name: 'plugins.bundle.config', key: PACKAGE_NAME, locale: NS },
+          (props) => h(BundleSettings, { ...(props || {}), ctx }),
         ),
       );
     }

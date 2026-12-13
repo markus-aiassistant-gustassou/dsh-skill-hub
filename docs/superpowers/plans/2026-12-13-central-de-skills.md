@@ -95,3 +95,13 @@ execução (só `@deepseek-ai/schemastery` como peer).
   `node_modules`; cache de metadados do pnpm removido.
 - Varredura de privacidade: 0 achados, código de saída 0.
 - Push para `main` com hashes local e remoto idênticos.
+
+## Extensão 1.1.0
+
+- Seletor de idioma no cabeçalho, com a escolha gravada no estado do host e no
+  navegador. O padrão vem de `language` na configuração do plugin.
+- Botão de configurações que abre a página do bundle no painel de Plugins
+  (`pluginNavigation.openBundle`) e registra uma seção em
+  `plugins.bundle.config` com idioma padrão e o interruptor das pastas de
+  outros agentes. O interruptor vira um override no estado, lido pelo
+  catálogo, para não exigir reinício.

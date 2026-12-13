@@ -65,6 +65,7 @@ export function apply(ctx, applied) {
       return ctx.sessions;
     },
     resolveTargets: (options) => resolveTargets(deps, options),
+    overrides: () => overrides,
     toggle: (input) => setModelInvocable(deps, input),
     create: (input) => createSkill(deps, input),
     update: (input) => updateSkill(deps, input),
@@ -74,11 +75,26 @@ export function apply(ctx, applied) {
     trashRestore: (id) => trash.restore(id),
     trashPurge: (id) => trash.purge(id),
     stateGet: () => state.read(),
-    stateApply: (body) => state.update((draft) => applyStateOp(draft, body)),
+    stateApply: async (body) => {
+      const next = await state.update((draft) => applyStateOp(draft, body));
+      overrides = next.options ?? {};
+      return next;
+    },
   };
 
   const trash = createTrash({ dir: join(dataDir, 'trash'), logger });
   const state = openStateStore({ dir: dataDir, logger });
+  /** Overrides do painel (estado) que o catálogo consulta de forma síncrona. */
+  let overrides = {};
+  const refreshOverrides = () => {
+    state
+      .read()
+      .then((current) => {
+        overrides = current.options ?? {};
+      })
+      .catch(() => undefined);
+  };
+  refreshOverrides();
 
   const handler = createRoutes(deps);
 

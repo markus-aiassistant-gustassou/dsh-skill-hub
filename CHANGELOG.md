@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.0
+
+- Seletor de idioma no cabeçalho do painel (Português e English), com a
+  escolha guardada no estado do host e no navegador.
+- Botão de configurações que abre a página deste bundle no painel de Plugins
+  do DSH, com seção própria para o idioma padrão e para as pastas de outros
+  agentes.
+
 ## 1.0.0
 
 Primeira versão completa, que substitui o skill-explorer e o skills-manager

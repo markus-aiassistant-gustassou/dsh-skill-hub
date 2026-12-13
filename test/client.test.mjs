@@ -64,3 +64,18 @@ test('o cliente não injeta HTML e expõe o interruptor acessível', () => {
   assert.match(CLIENT, /'aria-checked': skill\.modelInvocable/);
   assert.match(CLIENT, /aria-modal/);
 });
+
+test('o painel tem seletor de idioma e botão de configurações', () => {
+  assert.match(CLIENT, /data-skill-hub-language/);
+  assert.match(CLIENT, /'Português'/);
+  assert.match(CLIENT, /openBundle/);
+  assert.match(CLIENT, /const PACKAGE_NAME = 'dsh-skill-hub'/);
+  assert.match(CLIENT, /op: 'language'/);
+});
+
+test('a página do bundle registra a seção de configurações', () => {
+  assert.match(CLIENT, /plugins\.bundle\.config/);
+  assert.match(CLIENT, /data-skill-hub-settings/);
+  assert.match(CLIENT, /data-skill-hub-setting': 'language'/);
+  assert.match(CLIENT, /op: 'options', extraAgents/);
+});

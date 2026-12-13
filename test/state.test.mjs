@@ -145,3 +145,21 @@ test('o arquivo gravado é JSON válido e legível', async () => {
   assert.equal(parsed.categories[0].name, 'Ler');
   assert.ok(raw.endsWith('\n'));
 });
+
+test('o idioma é validado, normalizado e removido quando inválido', () => {
+  let state = emptyState();
+  state = applyStateOp(state, { op: 'language', language: 'en' });
+  assert.equal(state.language, 'en');
+  assert.equal(normalizeState({ language: 'pt-BR' }).language, 'pt-BR');
+  assert.equal(normalizeState({ language: 'es' }).language, undefined);
+  assert.throws(() => applyStateOp(emptyState(), { op: 'language', language: 'es' }), /idioma inválido/);
+});
+
+test('a opção de pastas de outros agentes é validada e normalizada', () => {
+  let state = emptyState();
+  state = applyStateOp(state, { op: 'options', extraAgents: false });
+  assert.equal(state.options.extraAgents, false);
+  assert.equal(normalizeState({ options: { extraAgents: true } }).options.extraAgents, true);
+  assert.equal(normalizeState({ options: { extraAgents: 'sim' } }).options.extraAgents, undefined);
+  assert.throws(() => applyStateOp(emptyState(), { op: 'options', extraAgents: 'não' }), /booleano/);
+});
