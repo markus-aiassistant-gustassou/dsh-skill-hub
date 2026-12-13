@@ -86,6 +86,50 @@ window.__ModuleLoader__.load({
       workspaceLabel: 'Workspace {value}',
       allWorkspaces: 'All workspaces',
       incomplete: 'Part of the catalog could not be read; the list may be missing skills.',
+      newSkill: 'New skill',
+      importSkill: 'Import',
+      edit: 'Edit',
+      createTitle: 'New skill',
+      editTitle: 'Edit skill',
+      importTitle: 'Import skills',
+      fieldName: 'Name',
+      fieldDescription: 'Description',
+      fieldWhenToUse: 'When to use',
+      fieldBody: 'Content',
+      fieldTarget: 'Create in',
+      nameHint: 'lowercase, numbers and hyphen',
+      cancel: 'Cancel',
+      save: 'Save',
+      saving: 'Saving…',
+      importing: 'Importing…',
+      importDir: 'A folder on this computer',
+      importZip: 'A .zip file',
+      importDirPath: 'Folder path',
+      importZipFile: 'Archive',
+      chooseFile: 'Choose file',
+      noFile: 'No file selected',
+      resultCreated: 'Created',
+      resultSkipped: 'Skipped',
+      resultRefused: 'Refused',
+      importSummary: '{created} created, {skipped} skipped, {refused} refused',
+      targetUserDsh: 'User ~/.dsh/skills',
+      targetUserAgents: 'User ~/.agents/skills',
+      targetProjectDsh: 'Project .dsh/skills',
+      reasonNoFrontmatter: 'no frontmatter',
+      reasonBadName: 'invalid name',
+      reasonNoDescription: 'no description',
+      reasonBadInvocation: 'invalid invocation value',
+      reasonTooLarge: 'over the size limit',
+      reasonExists: 'already exists',
+      reasonDuplicate: 'duplicated in the import',
+      reasonUnsafePath: 'unsafe path',
+      reasonZip64: 'zip64 is not supported',
+      reasonEncrypted: 'encrypted entry',
+      reasonUnsupportedMethod: 'unsupported compression',
+      reasonInvalid: 'invalid content',
+      saved: 'Saved',
+      importDone: 'Import finished',
+      requiredFields: 'Name and description are required.',
     };
 
     const ptBR = {
@@ -146,6 +190,50 @@ window.__ModuleLoader__.load({
       workspaceLabel: 'Workspace {value}',
       allWorkspaces: 'Todos os workspaces',
       incomplete: 'Parte do catálogo não pôde ser lida; a lista pode estar incompleta.',
+      newSkill: 'Nova skill',
+      importSkill: 'Importar',
+      edit: 'Editar',
+      createTitle: 'Nova skill',
+      editTitle: 'Editar skill',
+      importTitle: 'Importar skills',
+      fieldName: 'Nome',
+      fieldDescription: 'Descrição',
+      fieldWhenToUse: 'Quando usar',
+      fieldBody: 'Conteúdo',
+      fieldTarget: 'Criar em',
+      nameHint: 'minúsculas, números e hífen',
+      cancel: 'Cancelar',
+      save: 'Salvar',
+      saving: 'Salvando…',
+      importing: 'Importando…',
+      importDir: 'Uma pasta neste computador',
+      importZip: 'Um arquivo .zip',
+      importDirPath: 'Caminho da pasta',
+      importZipFile: 'Arquivo',
+      chooseFile: 'Escolher arquivo',
+      noFile: 'Nenhum arquivo escolhido',
+      resultCreated: 'Criadas',
+      resultSkipped: 'Puladas',
+      resultRefused: 'Recusadas',
+      importSummary: '{created} criadas, {skipped} puladas, {refused} recusadas',
+      targetUserDsh: 'Usuário ~/.dsh/skills',
+      targetUserAgents: 'Usuário ~/.agents/skills',
+      targetProjectDsh: 'Projeto .dsh/skills',
+      reasonNoFrontmatter: 'sem frontmatter',
+      reasonBadName: 'nome inválido',
+      reasonNoDescription: 'sem descrição',
+      reasonBadInvocation: 'valor de invocação inválido',
+      reasonTooLarge: 'acima do limite de tamanho',
+      reasonExists: 'já existe',
+      reasonDuplicate: 'duplicada na importação',
+      reasonUnsafePath: 'caminho inseguro',
+      reasonZip64: 'zip64 não é suportado',
+      reasonEncrypted: 'entrada cifrada',
+      reasonUnsupportedMethod: 'compressão não suportada',
+      reasonInvalid: 'conteúdo inválido',
+      saved: 'Salvo',
+      importDone: 'Importação concluída',
+      requiredFields: 'Nome e descrição são obrigatórios.',
     };
 
     const GROUP_KEYS = {
@@ -453,6 +541,61 @@ window.__ModuleLoader__.load({
         padding: '12px 18px',
         borderTop: '1px solid var(--dsw-alias-border-l1)',
       },
+      form: { display: 'flex', flexDirection: 'column', gap: '12px' },
+      formRow: { display: 'flex', flexDirection: 'column', gap: '4px' },
+      formLabel: {
+        fontSize: '12px',
+        fontWeight: 600,
+        color: 'var(--dsw-alias-label-secondary)',
+      },
+      formInput: {
+        width: '100%',
+        boxSizing: 'border-box',
+        border: '1px solid var(--dsw-alias-border-l1)',
+        background: 'var(--dsw-alias-bg-base)',
+        color: 'var(--dsw-alias-label-primary)',
+        borderRadius: '8px',
+        padding: '7px 10px',
+        fontSize: '13px',
+      },
+      formTextarea: {
+        width: '100%',
+        boxSizing: 'border-box',
+        minHeight: '84px',
+        resize: 'vertical',
+        border: '1px solid var(--dsw-alias-border-l1)',
+        background: 'var(--dsw-alias-bg-base)',
+        color: 'var(--dsw-alias-label-primary)',
+        borderRadius: '8px',
+        padding: '7px 10px',
+        fontSize: '13px',
+        lineHeight: 1.5,
+        fontFamily: 'inherit',
+      },
+      formCode: {
+        width: '100%',
+        boxSizing: 'border-box',
+        minHeight: '150px',
+        resize: 'vertical',
+        border: '1px solid var(--dsw-alias-border-l1)',
+        background: 'var(--dsw-alias-bg-base)',
+        color: 'var(--dsw-alias-label-primary)',
+        borderRadius: '8px',
+        padding: '8px 10px',
+        fontSize: '12.5px',
+        lineHeight: 1.5,
+        fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace',
+      },
+      formBody: { padding: '16px 18px', overflow: 'auto' },
+      formError: { color: 'var(--dsw-alias-state-error-primary)', fontSize: '12px', margin: 0 },
+      hint: { fontSize: '11.5px', color: 'var(--dsw-alias-label-tertiary)' },
+      resultList: { margin: '4px 0 0', paddingLeft: '18px', fontSize: '12px', lineHeight: 1.5 },
+      resultBlock: {
+        border: '1px solid var(--dsw-alias-border-l1)',
+        borderRadius: '8px',
+        padding: '10px 12px',
+        background: 'var(--dsw-alias-bg-layer-2)',
+      },
       srOnly: {
         position: 'absolute',
         width: '1px',
@@ -567,7 +710,7 @@ window.__ModuleLoader__.load({
 
     /** Linha de uma skill. */
     function Row(props) {
-      const { skill, t, onDetail, onToggle, busy } = props;
+      const { skill, t, onDetail, onToggle, onEdit, busy } = props;
       const badges = [];
       if (!skill.modelInvocable) badges.push(h('span', { key: 'off', style: styles.badgeOff }, t('disabled')));
       if (skill.fileState === 'virtual') badges.push(h('span', { key: 'nofile', style: styles.badge }, t('markNoFile')));
@@ -626,6 +769,18 @@ window.__ModuleLoader__.load({
                 }),
               )
             : null,
+          skill.fileState === 'editable'
+            ? h(
+                'button',
+                {
+                  type: 'button',
+                  style: styles.buttonSmall,
+                  onClick: () => onEdit(skill),
+                  'aria-label': `${t('edit')}: ${skill.name}`,
+                },
+                t('edit'),
+              )
+            : null,
           h(
             'button',
             {
@@ -642,7 +797,7 @@ window.__ModuleLoader__.load({
 
     /** Grupo de origem, dobrável. */
     function Group(props) {
-      const { group, skills, open, onToggle, t, onDetail, onToggleSkill, busy } = props;
+      const { group, skills, open, onToggle, t, onDetail, onToggleSkill, onEdit, busy } = props;
       const label = groupLabel(group.id, t);
       return h(
         'section',
@@ -671,6 +826,7 @@ window.__ModuleLoader__.load({
                 t,
                 onDetail,
                 onToggle: onToggleSkill,
+                onEdit,
                 busy: busy[skill.name] === true,
               }),
             )
@@ -777,6 +933,436 @@ window.__ModuleLoader__.load({
       );
     }
 
+    /** Nome mostrado para um destino de criação. */
+    function targetLabel(id, t) {
+      if (id === 'user-dsh') return t('targetUserDsh');
+      if (id === 'user-agents') return t('targetUserAgents');
+      if (id === 'project-dsh') return t('targetProjectDsh');
+      return id;
+    }
+
+    const REASON_KEYS = {
+      'no-frontmatter': 'reasonNoFrontmatter',
+      'bad-name': 'reasonBadName',
+      'no-description': 'reasonNoDescription',
+      'bad-invocation': 'reasonBadInvocation',
+      'too-large': 'reasonTooLarge',
+      exists: 'reasonExists',
+      duplicate: 'reasonDuplicate',
+      'unsafe-path': 'reasonUnsafePath',
+      zip64: 'reasonZip64',
+      encrypted: 'reasonEncrypted',
+      'unsupported-method': 'reasonUnsupportedMethod',
+    };
+
+    /** @param {string|undefined} reason @param {(key: string) => string} t */
+    function reasonLabel(reason, t) {
+      const key = REASON_KEYS[reason];
+      return key === undefined ? t('reasonInvalid') : t(key);
+    }
+
+    /** Converte bytes para base64 sem estourar a pilha. */
+    function toBase64(buffer) {
+      const bytes = new Uint8Array(buffer);
+      let binary = '';
+      const chunk = 0x8000;
+      for (let index = 0; index < bytes.length; index += chunk) {
+        binary += String.fromCharCode.apply(null, bytes.subarray(index, index + chunk));
+      }
+      return btoa(binary);
+    }
+
+    /** Moldura de diálogo com Escape e clique fora. */
+    function Modal(props) {
+      const { title, t, onClose, children, footer } = props;
+      React.useEffect(() => {
+        const onKey = (event) => {
+          if (event.key === 'Escape') onClose();
+        };
+        window.addEventListener('keydown', onKey);
+        return () => window.removeEventListener('keydown', onKey);
+      }, [onClose]);
+      return h(
+        React.Fragment,
+        null,
+        h('div', { style: styles.overlay, onClick: onClose, 'aria-hidden': 'true' }),
+        h(
+          'div',
+          {
+            role: 'dialog',
+            'aria-modal': 'true',
+            'aria-label': title,
+            style: styles.dialog,
+            'data-skill-hub-dialog': title,
+          },
+          h(
+            'div',
+            { style: styles.dialogHeader },
+            h('h2', { style: { margin: 0, fontSize: '16px' } }, title),
+            h(
+              'button',
+              { type: 'button', style: styles.buttonSmall, onClick: onClose, 'aria-label': t('close') },
+              t('close'),
+            ),
+          ),
+          h('div', { style: styles.formBody }, children),
+          footer === undefined ? null : h('div', { style: styles.dialogFooter }, footer),
+        ),
+      );
+    }
+
+    /** Formulário de criação e edição. */
+    function SkillForm(props) {
+      const { mode, skill, t, targets, cwd, onClose, onSaved } = props;
+      const [name, setName] = React.useState(mode === 'edit' ? skill.name : '');
+      const [description, setDescription] = React.useState(mode === 'edit' ? skill.description : '');
+      const [whenToUse, setWhenToUse] = React.useState(
+        mode === 'edit' ? skill.whenToUse ?? '' : '',
+      );
+      const [body, setBody] = React.useState('');
+      const [target, setTarget] = React.useState(targets.length > 0 ? targets[0] : 'user-dsh');
+      const [phase, setPhase] = React.useState(mode === 'edit' ? 'loading' : 'idle');
+      const [error, setError] = React.useState(undefined);
+
+      React.useEffect(() => {
+        if (mode !== 'edit') return undefined;
+        let alive = true;
+        request('/read', { query: { name: skill.name, cwd: skill.workspaceRoot ?? cwd } })
+          .then((payload) => {
+            if (alive) {
+              setBody(payload?.body ?? '');
+              setPhase('idle');
+            }
+          })
+          .catch((problem) => {
+            if (alive) {
+              setError(problem?.message ?? String(problem));
+              setPhase('idle');
+            }
+          });
+        return () => {
+          alive = false;
+        };
+      }, [mode, skill?.name, skill?.workspaceRoot, cwd]);
+
+      const submit = async (event) => {
+        event.preventDefault();
+        if (name.trim() === '' || description.trim() === '') {
+          setError(t('requiredFields'));
+          return;
+        }
+        setPhase('saving');
+        setError(undefined);
+        try {
+          const payload =
+            mode === 'create'
+              ? await request('/create', {
+                  method: 'POST',
+                  body: {
+                    name: name.trim(),
+                    description,
+                    whenToUse,
+                    body,
+                    target,
+                    cwd,
+                  },
+                })
+              : await request('/update', {
+                  method: 'POST',
+                  body: { name: skill.name, description, whenToUse, body, cwd },
+                });
+          onSaved(payload);
+        } catch (problem) {
+          setError(problem?.message ?? String(problem));
+          setPhase('idle');
+        }
+      };
+
+      return h(
+        Modal,
+        {
+          title: t(mode === 'create' ? 'createTitle' : 'editTitle'),
+          t,
+          onClose,
+          footer: h(
+            React.Fragment,
+            null,
+            h('button', { type: 'button', style: styles.button, onClick: onClose }, t('cancel')),
+            h(
+              'button',
+              {
+                type: 'submit',
+                form: 'skill-hub-form',
+                style: styles.button,
+                disabled: phase !== 'idle',
+              },
+              phase === 'saving' ? t('saving') : t('save'),
+            ),
+          ),
+        },
+        h(
+          'form',
+          { id: 'skill-hub-form', style: styles.form, onSubmit: submit },
+          h(
+            'label',
+            { style: styles.formRow },
+            h('span', { style: styles.formLabel }, t('fieldName')),
+            h('input', {
+              style: styles.formInput,
+              value: name,
+              readOnly: mode === 'edit',
+              required: true,
+              onChange: (event) => setName(event.target.value),
+              'data-skill-hub-field': 'name',
+            }),
+            mode === 'create' ? h('span', { style: styles.hint }, t('nameHint')) : null,
+          ),
+          mode === 'create'
+            ? h(
+                'label',
+                { style: styles.formRow },
+                h('span', { style: styles.formLabel }, t('fieldTarget')),
+                h(
+                  'select',
+                  {
+                    style: styles.formInput,
+                    value: target,
+                    onChange: (event) => setTarget(event.target.value),
+                    'data-skill-hub-field': 'target',
+                  },
+                  ...targets.map((id) => h('option', { key: id, value: id }, targetLabel(id, t))),
+                ),
+              )
+            : null,
+          h(
+            'label',
+            { style: styles.formRow },
+            h('span', { style: styles.formLabel }, t('fieldDescription')),
+            h('textarea', {
+              style: styles.formTextarea,
+              value: description,
+              required: true,
+              onChange: (event) => setDescription(event.target.value),
+              'data-skill-hub-field': 'description',
+            }),
+          ),
+          h(
+            'label',
+            { style: styles.formRow },
+            h('span', { style: styles.formLabel }, t('fieldWhenToUse')),
+            h('input', {
+              style: styles.formInput,
+              value: whenToUse,
+              onChange: (event) => setWhenToUse(event.target.value),
+              'data-skill-hub-field': 'whenToUse',
+            }),
+          ),
+          h(
+            'label',
+            { style: styles.formRow },
+            h('span', { style: styles.formLabel }, t('fieldBody')),
+            h('textarea', {
+              style: styles.formCode,
+              value: body,
+              onChange: (event) => setBody(event.target.value),
+              'data-skill-hub-field': 'body',
+            }),
+          ),
+          error === undefined ? null : h('p', { style: styles.formError, role: 'alert' }, error),
+        ),
+      );
+    }
+
+    /** Formulário de importação por pasta ou zip. */
+    function ImportForm(props) {
+      const { t, targets, cwd, onClose, onDone } = props;
+      const [mode, setMode] = React.useState('dir');
+      const [dir, setDir] = React.useState('');
+      const [file, setFile] = React.useState(undefined);
+      const [target, setTarget] = React.useState(targets.length > 0 ? targets[0] : 'user-dsh');
+      const [phase, setPhase] = React.useState('idle');
+      const [result, setResult] = React.useState(undefined);
+      const [error, setError] = React.useState(undefined);
+
+      const submit = async (event) => {
+        event.preventDefault();
+        setPhase('running');
+        setError(undefined);
+        setResult(undefined);
+        try {
+          let body;
+          if (mode === 'dir') {
+            body = { mode: 'dir', dir, target, cwd };
+          } else {
+            if (file === undefined) {
+              setError(t('noFile'));
+              setPhase('idle');
+              return;
+            }
+            body = { mode: 'zip', archiveBase64: toBase64(await file.arrayBuffer()), target, cwd };
+          }
+          const payload = await request('/import', { method: 'POST', body });
+          setResult(payload);
+          setPhase('idle');
+          onDone(payload);
+        } catch (problem) {
+          setError(problem?.message ?? String(problem));
+          setPhase('idle');
+        }
+      };
+
+      return h(
+        Modal,
+        {
+          title: t('importTitle'),
+          t,
+          onClose,
+          footer: h(
+            React.Fragment,
+            null,
+            h('button', { type: 'button', style: styles.button, onClick: onClose }, t('close')),
+            h(
+              'button',
+              {
+                type: 'submit',
+                form: 'skill-hub-import',
+                style: styles.button,
+                disabled: phase !== 'idle',
+              },
+              phase === 'running' ? t('importing') : t('importSkill'),
+            ),
+          ),
+        },
+        h(
+          'form',
+          { id: 'skill-hub-import', style: styles.form, onSubmit: submit },
+          h(
+            'div',
+            { style: styles.facetRow },
+            h(
+              'label',
+              { style: styles.facetOption },
+              h('input', {
+                type: 'radio',
+                name: 'hub-import-mode',
+                checked: mode === 'dir',
+                onChange: () => setMode('dir'),
+              }),
+              t('importDir'),
+            ),
+            h(
+              'label',
+              { style: styles.facetOption },
+              h('input', {
+                type: 'radio',
+                name: 'hub-import-mode',
+                checked: mode === 'zip',
+                onChange: () => setMode('zip'),
+              }),
+              t('importZip'),
+            ),
+          ),
+          mode === 'dir'
+            ? h(
+                'label',
+                { style: styles.formRow },
+                h('span', { style: styles.formLabel }, t('importDirPath')),
+                h('input', {
+                  style: styles.formInput,
+                  value: dir,
+                  placeholder: '/caminho/da/pasta',
+                  onChange: (event) => setDir(event.target.value),
+                  'data-skill-hub-field': 'dir',
+                }),
+              )
+            : h(
+                'div',
+                { style: styles.formRow },
+                h('span', { style: styles.formLabel }, t('importZipFile')),
+                h('input', {
+                  type: 'file',
+                  accept: '.zip',
+                  onChange: (event) => setFile(event.target.files?.[0]),
+                  'data-skill-hub-field': 'zip',
+                }),
+                h('span', { style: styles.hint }, file === undefined ? t('noFile') : file.name),
+              ),
+          h(
+            'label',
+            { style: styles.formRow },
+            h('span', { style: styles.formLabel }, t('fieldTarget')),
+            h(
+              'select',
+              {
+                style: styles.formInput,
+                value: target,
+                onChange: (event) => setTarget(event.target.value),
+                'data-skill-hub-field': 'target',
+              },
+              ...targets.map((id) => h('option', { key: id, value: id }, targetLabel(id, t))),
+            ),
+          ),
+          error === undefined ? null : h('p', { style: styles.formError, role: 'alert' }, error),
+          result === undefined
+            ? null
+            : h(
+                'div',
+                { style: styles.resultBlock },
+                h(
+                  'strong',
+                  null,
+                  t('importSummary')
+                    .replace('{created}', String(result.created?.length ?? 0))
+                    .replace('{skipped}', String(result.skipped?.length ?? 0))
+                    .replace('{refused}', String(result.refused?.length ?? 0)),
+                ),
+                (result.created?.length ?? 0) > 0
+                  ? h(
+                      'div',
+                      null,
+                      h('span', { style: styles.formLabel }, t('resultCreated')),
+                      h(
+                        'ul',
+                        { style: styles.resultList },
+                        ...result.created.map((item) => h('li', { key: item.name }, item.name)),
+                      ),
+                    )
+                  : null,
+                (result.skipped?.length ?? 0) > 0
+                  ? h(
+                      'div',
+                      null,
+                      h('span', { style: styles.formLabel }, t('resultSkipped')),
+                      h(
+                        'ul',
+                        { style: styles.resultList },
+                        ...result.skipped.map((item) => h('li', { key: item.name }, `${item.name}: ${reasonLabel(item.reason, t)}`)),
+                      ),
+                    )
+                  : null,
+                (result.refused?.length ?? 0) > 0
+                  ? h(
+                      'div',
+                      null,
+                      h('span', { style: styles.formLabel }, t('resultRefused')),
+                      h(
+                        'ul',
+                        { style: styles.resultList },
+                        ...result.refused.map((item, index) =>
+                          h(
+                            'li',
+                            { key: `${item.source}-${index}` },
+                            `${item.source}: ${reasonLabel(item.reason, t)}`,
+                          ),
+                        ),
+                      ),
+                    )
+                  : null,
+              ),
+        ),
+      );
+    }
+
     /** Página principal. */
     function Panel(props) {
       const t = props.t;
@@ -801,6 +1387,7 @@ window.__ModuleLoader__.load({
       const [detail, setDetail] = React.useState(undefined);
       const [busy, setBusy] = React.useState({});
       const [notice, setNotice] = React.useState(undefined);
+      const [dialog, setDialog] = React.useState(undefined);
 
       const load = React.useCallback(
         async (workspace) => {
@@ -828,6 +1415,7 @@ window.__ModuleLoader__.load({
       };
 
       const data = model.data;
+      const targets = data?.targets ?? [];
       const workspaces = data?.workspaces ?? [];
       const skills = data?.skills ?? [];
 
@@ -953,6 +1541,26 @@ window.__ModuleLoader__.load({
           h(
             'div',
             { style: styles.headerActions },
+            h(
+              'button',
+              {
+                type: 'button',
+                style: styles.button,
+                onClick: () => setDialog({ kind: 'create' }),
+                'data-skill-hub-action': 'create',
+              },
+              t('newSkill'),
+            ),
+            h(
+              'button',
+              {
+                type: 'button',
+                style: styles.button,
+                onClick: () => setDialog({ kind: 'import' }),
+                'data-skill-hub-action': 'import',
+              },
+              t('importSkill'),
+            ),
             h(
               'button',
               {
@@ -1127,6 +1735,7 @@ window.__ModuleLoader__.load({
                       t,
                       onDetail: setDetail,
                       onToggleSkill: onToggle,
+                      onEdit: (skill) => setDialog({ kind: 'edit', skill }),
                       busy,
                     }),
                   ),
@@ -1140,6 +1749,41 @@ window.__ModuleLoader__.load({
           h('span', null, filtered.length === 1 ? t('skillsCountOne') : t('skillsCount').replace('{count}', String(filtered.length))),
           h('span', null, t('tokensTotal').replace('{value}', formatNumber(totalTokens))),
         ),
+
+        dialog === undefined
+          ? null
+          : dialog.kind === 'create'
+            ? h(SkillForm, {
+                mode: 'create',
+                t,
+                targets,
+                cwd,
+                onClose: () => setDialog(undefined),
+                onSaved: () => {
+                  setDialog(undefined);
+                  load(cwd);
+                },
+              })
+            : dialog.kind === 'edit'
+              ? h(SkillForm, {
+                  mode: 'edit',
+                  skill: dialog.skill,
+                  t,
+                  targets,
+                  cwd,
+                  onClose: () => setDialog(undefined),
+                  onSaved: () => {
+                    setDialog(undefined);
+                    load(cwd);
+                  },
+                })
+              : h(ImportForm, {
+                  t,
+                  targets,
+                  cwd,
+                  onClose: () => setDialog(undefined),
+                  onDone: () => load(cwd),
+                }),
 
         detail === undefined
           ? null

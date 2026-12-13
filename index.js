@@ -15,7 +15,8 @@ import { join } from 'node:path';
 import { Config, resolveConfig } from './lib/config.js';
 import { createRoutes, PREFIX } from './lib/routes.js';
 import { resolveTargets } from './lib/catalog.js';
-import { setModelInvocable } from './lib/mutations.js';
+import { createSkill, setModelInvocable, updateSkill } from './lib/mutations.js';
+import { importSkills } from './lib/import-skills.js';
 
 const VERSION = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')).version;
 
@@ -56,6 +57,9 @@ export function apply(ctx, applied) {
     },
     resolveTargets: (options) => resolveTargets(deps, options),
     toggle: (input) => setModelInvocable(deps, input),
+    create: (input) => createSkill(deps, input),
+    update: (input) => updateSkill(deps, input),
+    importSkills: (input) => importSkills(deps, input),
   };
 
   const handler = createRoutes(deps);
