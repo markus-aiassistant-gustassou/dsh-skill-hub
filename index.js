@@ -1,0 +1,60 @@
+/**
+ * Central de Skills: painel único para as skills do DSH.
+ *
+ * O host publica as rotas sob `/skill-hub`, resolve o catálogo pelo registro
+ * oficial (`ctx.skills`) e grava o estado do painel em JSON atômico. O cliente
+ * fica em `client.js` e é registrado pelos slots da interface.
+ *
+ * @module dsh-skill-hub
+ */
+
+import { readFileSync } from 'node:fs';
+import { homedir } from 'node:os';
+import { join } from 'node:path';
+
+import { Config, resolveConfig } from './lib/config.js';
+import { createRoutes, PREFIX } from './lib/routes.js';
+
+const VERSION = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')).version;
+
+export { Config };
+
+/** Nome estável do plugin no cordis. */
+export const name = 'skill-hub';
+
+/** Serviços que precisam existir antes das rotas subirem. */
+export const inject = ['webServer', 'sessions'];
+
+/**
+ * Monta as rotas do painel.
+ * @param {import('@deepseek-ai/cordis').Context} ctx
+ * @param {object} applied configuração já validada pelo Schemastery
+ */
+export function apply(ctx, applied) {
+  const config = resolveConfig(applied);
+  const logger = ctx.logger?.('skill-hub') ?? console;
+  const dshHome = process.env.DSH_HOME ?? join(homedir(), '.dsh');
+  const agentsHome = process.env.DSH_AGENTS_HOME ?? join(homedir(), '.agents');
+  const dataDir = config.dataDir !== '' ? config.dataDir : join(dshHome, 'dsh-skill-hub');
+
+  const deps = {
+    version: VERSION,
+    config,
+    dshHome,
+    agentsHome,
+    dataDir,
+    logger,
+    ctx,
+    skills: () => ctx.get?.('skills', false) ?? ctx.skills,
+    sessions: () => ctx.sessions,
+  };
+
+  const handler = createRoutes(deps);
+
+  ctx.effect(() => {
+    const dispose = ctx.webServer.register({ kind: 'prefix', path: PREFIX, handler });
+    return () => {
+      if (typeof dispose === 'function') dispose();
+    };
+  }, 'skill-hub: rotas');
+}

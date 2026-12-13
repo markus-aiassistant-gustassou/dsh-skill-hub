@@ -1,0 +1,6 @@
+# A linha que este bundle instala. Os padrões ficam em lib/config.js.
+- insert:
+    - id: skill-hub
+      name: 'dsh-skill-hub'
+      config:
+        language: 'pt-BR'

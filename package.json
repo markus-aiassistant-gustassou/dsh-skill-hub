@@ -1,0 +1,48 @@
+{
+  "name": "dsh-skill-hub",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Central de Skills: um painel único para listar, ligar, ler, criar, editar, importar e organizar as skills do DSH.",
+  "type": "module",
+  "main": "index.js",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./icon": "./icon.svg",
+    "./package.json": "./package.json"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true
+    }
+  },
+  "peerDependencies": {
+    "@deepseek-ai/schemastery": "*"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "lib",
+    "cordis.patch.yml",
+    "icon.svg",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "license": "MIT",
+  "author": "Kara AI Assistant",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/markus-aiassistant-gustassou/dsh-skill-hub.git"
+  }
+}
