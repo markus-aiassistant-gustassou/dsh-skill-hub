@@ -63,9 +63,9 @@ execução (só `@deepseek-ai/schemastery` como peer).
   i18n e de ausência de HTML injetado.
 - [x] **12. Verificação ao vivo.** Suíte completa, Playwright pelo proxy,
   capturas de criar, editar, importar, ligar, excluir, restaurar e categorias.
-- [ ] **13. Remoção das referências.** Desinstalar o skill-explorer, conferir
+- [x] **13. Remoção das referências.** Desinstalar o skill-explorer, conferir
   que o skills-manager continua fora e que nenhum resíduo ficou.
-- [ ] **14. Publicação.** Varredura de privacidade, repositório público e
+- [x] **14. Publicação.** Varredura de privacidade, repositório público e
   conferência de hashes.
 
 ## Decisões de projeto
@@ -81,3 +81,17 @@ execução (só `@deepseek-ai/schemastery` como peer).
   restaurar com metadados completos.
 - **Estado separado do catálogo.** Categorias e notas não tocam nos arquivos
   das skills; se o estado quebrar, as skills continuam intactas.
+
+## Evidência de aceitação
+
+- `node --test test/*.test.mjs`: 107 testes, 107 passando, código de saída 0.
+- Painel com 31 skills, 4 grupos e total de 1.749 tokens sempre carregados.
+- Criar, editar, importar, ligar e desligar, excluir, restaurar, expurgar,
+  criar categoria, arrastar e anotar verificados na interface pelo proxy.
+- Desligar e religar uma skill devolveu os bytes originais do arquivo.
+- Remoção do skill-explorer: dependência e bundle ausentes, `node_modules`
+  limpo, rota antiga 404 e nenhuma linha "Skill Center" na barra.
+- `@michengai/dsh-skills-manager`: ausente do perfil, do lockfile e do
+  `node_modules`; cache de metadados do pnpm removido.
+- Varredura de privacidade: 0 achados, código de saída 0.
+- Push para `main` com hashes local e remoto idênticos.
