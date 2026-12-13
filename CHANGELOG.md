@@ -1,6 +1,10 @@
 # Changelog
 
-## 1.1.0
+Enquanto a versão for 0.x, o formato do estado, das rotas e da interface ainda
+pode mudar sem aviso. A versão 1.0 só entra quando o uso diário estiver
+estável e o formato dos dados estiver congelado.
+
+## 0.3.0
 
 - Seletor de idioma no cabeçalho do painel (Português e English), com a
   escolha guardada no estado do host e no navegador.
@@ -8,10 +12,10 @@
   do DSH, com seção própria para o idioma padrão e para as pastas de outros
   agentes.
 
-## 1.0.0
+## 0.2.0
 
-Primeira versão completa, que substitui o skill-explorer e o skills-manager
-neste perfil.
+Primeira versão funcional completa, que substitui o skill-explorer e o
+skills-manager neste perfil.
 
 - Lista unificada a partir do registro oficial, com busca, facetas de origem,
   estado e marcas, dobra por grupo e seletor de workspace.

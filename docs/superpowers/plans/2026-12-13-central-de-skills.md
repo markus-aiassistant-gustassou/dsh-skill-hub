@@ -59,7 +59,7 @@ execução (só `@deepseek-ai/schemastery` como peer).
 - [x] **9. Estado.** `lib/state.js`, `/state`, categorias, ordem e notas.
 - [x] **10. Interface de organização.** Barra de categorias com arrastar,
   gerenciador, nota no detalhe e lixeira na interface.
-- [x] **11. Acabamento.** README, CHANGELOG, versão 1.0.0, testes estáticos de
+- [x] **11. Acabamento.** README, CHANGELOG, versão 0.2.0, testes estáticos de
   i18n e de ausência de HTML injetado.
 - [x] **12. Verificação ao vivo.** Suíte completa, Playwright pelo proxy,
   capturas de criar, editar, importar, ligar, excluir, restaurar e categorias.
@@ -96,7 +96,7 @@ execução (só `@deepseek-ai/schemastery` como peer).
 - Varredura de privacidade: 0 achados, código de saída 0.
 - Push para `main` com hashes local e remoto idênticos.
 
-## Extensão 1.1.0
+## Extensão 0.3.0
 
 - Seletor de idioma no cabeçalho, com a escolha gravada no estado do host e no
   navegador. O padrão vem de `language` na configuração do plugin.
