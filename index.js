@@ -17,6 +17,7 @@ import { createRoutes, PREFIX } from './lib/routes.js';
 import { resolveTargets } from './lib/catalog.js';
 import { createSkill, removeSkill, setModelInvocable, updateSkill } from './lib/mutations.js';
 import { createTrash } from './lib/trash.js';
+import { applyStateOp, openStateStore } from './lib/state.js';
 import { importSkills } from './lib/import-skills.js';
 
 const VERSION = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')).version;
@@ -65,9 +66,12 @@ export function apply(ctx, applied) {
     trashList: () => trash.list(),
     trashRestore: (id) => trash.restore(id),
     trashPurge: (id) => trash.purge(id),
+    stateGet: () => state.read(),
+    stateApply: (body) => state.update((draft) => applyStateOp(draft, body)),
   };
 
   const trash = createTrash({ dir: join(dataDir, 'trash'), logger });
+  const state = openStateStore({ dir: dataDir, logger });
 
   const handler = createRoutes(deps);
 

@@ -200,3 +200,36 @@ test('GET /skill-hub/toggle responde 405', async () => {
   const result = await call(handler, makeReq('GET', `${PREFIX}/toggle`));
   assert.equal(result.status, 405);
 });
+
+test('GET /skill-hub/state devolve categorias e notas', async () => {
+  const deps = catalogDeps({ stateGet: async () => ({ version: 1, categories: [], assignments: {} }) });
+  const handler = createRoutes(deps);
+  const result = await call(handler, makeReq('GET', `${PREFIX}/state`));
+  assert.equal(result.status, 200);
+  assert.deepEqual(result.body, { version: 1, categories: [], assignments: {} });
+});
+
+test('POST /skill-hub/state aplica uma operação', async () => {
+  const seen = [];
+  const deps = catalogDeps({
+    stateApply: async (body) => {
+      seen.push(body);
+      return { version: 1, categories: [{ id: 'c1', name: body.name }], assignments: {} };
+    },
+  });
+  const handler = createRoutes(deps);
+  const req = makeReq('POST', `${PREFIX}/state`, { 'content-type': 'application/json' });
+  req[Symbol.asyncIterator] = async function* iterator() {
+    yield Buffer.from(JSON.stringify({ op: 'category.create', name: 'Estudo' }));
+  };
+  const result = await call(handler, req);
+  assert.equal(result.status, 200);
+  assert.equal(result.body.categories[0].name, 'Estudo');
+  assert.deepEqual(seen, [{ op: 'category.create', name: 'Estudo' }]);
+});
+
+test('método não aceito no estado responde 405', async () => {
+  const handler = createRoutes(catalogDeps({ stateGet: async () => ({}), stateApply: async () => ({}) }));
+  const result = await call(handler, makeReq('DELETE', `${PREFIX}/state`));
+  assert.equal(result.status, 405);
+});
