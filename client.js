@@ -142,6 +142,22 @@ window.__ModuleLoader__.load({
       purged: 'Deleted forever',
       emptyTrash: 'The trash is empty.',
       trashHint: 'Deleted skills stay here until you delete them forever.',
+      categories: 'Categories',
+      newCategory: 'New category',
+      categoryName: 'Category name',
+      allSkills: 'All',
+      uncategorized: 'Uncategorized',
+      manageCategories: 'Manage categories',
+      moveUp: 'Move up',
+      moveDown: 'Move down',
+      deleteCategory: 'Delete category',
+      deleteCategoryConfirm: 'Delete this category? The skills stay, without a category.',
+      category: 'Category',
+      note: 'Note',
+      saveNote: 'Save note',
+      noteSaved: 'Note saved',
+      dragHint: 'Drag a skill onto a category to file it.',
+      createCategory: 'Create',
     };
 
     const ptBR = {
@@ -258,6 +274,22 @@ window.__ModuleLoader__.load({
       purged: 'Apagada para sempre',
       emptyTrash: 'A lixeira está vazia.',
       trashHint: 'Skills excluídas ficam aqui até você apagar para sempre.',
+      categories: 'Categorias',
+      newCategory: 'Nova categoria',
+      categoryName: 'Nome da categoria',
+      allSkills: 'Todas',
+      uncategorized: 'Sem categoria',
+      manageCategories: 'Gerenciar categorias',
+      moveUp: 'Subir',
+      moveDown: 'Descer',
+      deleteCategory: 'Excluir categoria',
+      deleteCategoryConfirm: 'Excluir esta categoria? As skills continuam, sem categoria.',
+      category: 'Categoria',
+      note: 'Nota',
+      saveNote: 'Salvar nota',
+      noteSaved: 'Nota salva',
+      dragHint: 'Arraste uma skill para uma categoria para guardá-la.',
+      createCategory: 'Criar',
     };
 
     const GROUP_KEYS = {
@@ -620,6 +652,37 @@ window.__ModuleLoader__.load({
         padding: '10px 12px',
         background: 'var(--dsw-alias-bg-layer-2)',
       },
+      chips: { display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' },
+      chip: {
+        border: '1px solid var(--dsw-alias-border-l1)',
+        background: 'var(--dsw-alias-bg-layer-1)',
+        color: 'var(--dsw-alias-label-secondary)',
+        borderRadius: '999px',
+        padding: '4px 10px',
+        fontSize: '12px',
+        cursor: 'pointer',
+        display: 'inline-flex',
+        alignItems: 'center',
+        gap: '6px',
+      },
+      chipActive: {
+        border: '1px solid var(--dsw-alias-brand-primary)',
+        color: 'var(--dsw-alias-label-primary)',
+        background: 'var(--dsw-alias-bg-layer-2)',
+      },
+      chipOver: {
+        border: '1px dashed var(--dsw-alias-brand-primary)',
+        background: 'var(--dsw-alias-interactive-bg-hover)',
+        color: 'var(--dsw-alias-label-primary)',
+      },
+      chipCount: { fontSize: '11px', color: 'var(--dsw-alias-label-tertiary)' },
+      categoryRow: {
+        display: 'flex',
+        alignItems: 'center',
+        gap: '6px',
+        padding: '6px 0',
+        borderTop: '1px solid var(--dsw-alias-border-l1)',
+      },
       srOnly: {
         position: 'absolute',
         width: '1px',
@@ -752,6 +815,11 @@ window.__ModuleLoader__.load({
         {
           style: skill.modelInvocable ? styles.row : { ...styles.row, ...styles.rowOff },
           'data-skill-hub-row': skill.name,
+          draggable: true,
+          onDragStart: (event) => {
+            event.dataTransfer.setData('text/plain', skill.name);
+            event.dataTransfer.effectAllowed = 'move';
+          },
         },
         h(
           'div',
@@ -873,9 +941,26 @@ window.__ModuleLoader__.load({
 
     /** Janela de detalhe com o corpo da skill. */
     function Detail(props) {
-      const { skill, t, onClose } = props;
+      const { skill, t, onClose, categories, assignment, onAssign, onNote } = props;
       const [state, setState] = React.useState({ phase: 'loading' });
       const [copied, setCopied] = React.useState(false);
+      const [note, setNote] = React.useState(assignment?.note ?? '');
+      const [notePhase, setNotePhase] = React.useState('idle');
+
+      React.useEffect(() => {
+        setNote(assignment?.note ?? '');
+      }, [assignment?.note]);
+
+      const saveNote = async () => {
+        setNotePhase('saving');
+        try {
+          await onNote(skill, note);
+          setNotePhase('saved');
+          setTimeout(() => setNotePhase('idle'), 1500);
+        } catch {
+          setNotePhase('error');
+        }
+      };
 
       React.useEffect(() => {
         let alive = true;
@@ -939,6 +1024,53 @@ window.__ModuleLoader__.load({
               'button',
               { type: 'button', style: styles.buttonSmall, onClick: onClose, 'aria-label': t('close') },
               t('close'),
+            ),
+          ),
+          h(
+            'div',
+            { style: { ...styles.formBody, display: 'flex', flexDirection: 'column', gap: '10px' } },
+            h(
+              'label',
+              { style: styles.formRow },
+              h('span', { style: styles.formLabel }, t('category')),
+              h(
+                'select',
+                {
+                  style: styles.formInput,
+                  value: assignment?.category ?? '',
+                  onChange: (event) => onAssign(skill, event.target.value === '' ? undefined : event.target.value),
+                  'data-skill-hub-field': 'detail-category',
+                },
+                h('option', { value: '' }, t('uncategorized')),
+                ...categories.map((category) =>
+                  h('option', { key: category.id, value: category.id }, category.name),
+                ),
+              ),
+            ),
+            h(
+              'label',
+              { style: styles.formRow },
+              h('span', { style: styles.formLabel }, t('note')),
+              h('textarea', {
+                style: styles.formTextarea,
+                value: note,
+                onChange: (event) => setNote(event.target.value),
+                'data-skill-hub-field': 'detail-note',
+              }),
+            ),
+            h(
+              'div',
+              null,
+              h(
+                'button',
+                {
+                  type: 'button',
+                  style: styles.buttonSmall,
+                  onClick: saveNote,
+                  disabled: notePhase === 'saving',
+                },
+                notePhase === 'saved' ? t('noteSaved') : t('saveNote'),
+              ),
             ),
           ),
           h(
@@ -1536,6 +1668,217 @@ window.__ModuleLoader__.load({
       );
     }
 
+    /** Barra de categorias, com alvo de soltar e filtro por clique. */
+    function CategoryBar(props) {
+      const { t, categories, counts, current, over, onOver, onFilter, onAssignName, onManage } = props;
+      const chips = [
+        h(
+          'button',
+          {
+            key: 'all',
+            type: 'button',
+            style: { ...styles.chip, ...(current === 'all' ? styles.chipActive : {}) },
+            onClick: () => onFilter('all'),
+          },
+          t('allSkills'),
+          h('span', { style: styles.chipCount }, String(counts.total ?? 0)),
+        ),
+        h(
+          'button',
+          {
+            key: 'none',
+            type: 'button',
+            style: { ...styles.chip, ...(current === 'none' ? styles.chipActive : {}), ...(over === 'none' ? styles.chipOver : {}) },
+            onClick: () => onFilter('none'),
+            onDragOver: (event) => {
+              event.preventDefault();
+              onOver('none');
+            },
+            onDragLeave: () => onOver(undefined),
+            onDrop: (event) => {
+              event.preventDefault();
+              onOver(undefined);
+              const name = event.dataTransfer.getData('text/plain');
+              if (name !== '') onAssignName(name, undefined);
+            },
+          },
+          t('uncategorized'),
+          h('span', { style: styles.chipCount }, String(counts.none ?? 0)),
+        ),
+        ...categories.map((category) =>
+          h(
+            'button',
+            {
+              key: category.id,
+              type: 'button',
+              style: {
+                ...styles.chip,
+                ...(current === category.id ? styles.chipActive : {}),
+                ...(over === category.id ? styles.chipOver : {}),
+              },
+              onClick: () => onFilter(category.id),
+              onDragOver: (event) => {
+                event.preventDefault();
+                onOver(category.id);
+              },
+              onDragLeave: () => onOver(undefined),
+              onDrop: (event) => {
+                event.preventDefault();
+                onOver(undefined);
+                const name = event.dataTransfer.getData('text/plain');
+                if (name !== '') onAssignName(name, category.id);
+              },
+            },
+            category.name,
+            h('span', { style: styles.chipCount }, String(counts.byCategory.get(category.id) ?? 0)),
+          ),
+        ),
+        h(
+          'button',
+          {
+            type: 'button',
+            style: styles.buttonSmall,
+            onClick: onManage,
+            'data-skill-hub-action': 'categories',
+          },
+          `${t('manageCategories')} (${categories.length})`,
+        ),
+      ];
+      return h(
+        'div',
+        { style: styles.chips, 'data-skill-hub-categories': true, title: t('dragHint') },
+        ...chips,
+      );
+    }
+
+    /** Gerenciar categorias: criar, renomear, ordenar e excluir. */
+    function CategoryManager(props) {
+      const { t, categories, onClose, onOp } = props;
+      const [draft, setDraft] = React.useState('');
+      const [names, setNames] = React.useState(() => {
+        const out = {};
+        for (const category of categories) out[category.id] = category.name;
+        return out;
+      });
+      const [confirming, setConfirming] = React.useState(undefined);
+      const [error, setError] = React.useState(undefined);
+
+      const run = async (body) => {
+        setError(undefined);
+        try {
+          await onOp(body);
+        } catch (problem) {
+          setError(problem?.message ?? String(problem));
+        }
+      };
+
+      const move = async (index, delta) => {
+        const ids = categories.map((category) => category.id);
+        const target = index + delta;
+        if (target < 0 || target >= ids.length) return;
+        const swapped = [...ids];
+        [swapped[index], swapped[target]] = [swapped[target], swapped[index]];
+        await run({ op: 'category.order', ids: swapped });
+      };
+
+      return h(
+        Modal,
+        { title: t('manageCategories'), t, onClose, footer: null },
+        error === undefined ? null : h('p', { style: styles.formError, role: 'alert' }, error),
+        h(
+          'div',
+          { style: styles.facetRow },
+          h('input', {
+            style: { ...styles.formInput, flex: '1 1 200px' },
+            value: draft,
+            placeholder: t('categoryName'),
+            'aria-label': t('categoryName'),
+            onChange: (event) => setDraft(event.target.value),
+            onKeyDown: (event) => {
+              if (event.key === 'Enter' && draft.trim() !== '') {
+                run({ op: 'category.create', name: draft.trim() }).then(() => setDraft(''));
+              }
+            },
+            'data-skill-hub-field': 'new-category',
+          }),
+          h(
+            'button',
+            {
+              type: 'button',
+              style: styles.button,
+              disabled: draft.trim() === '',
+              onClick: () => run({ op: 'category.create', name: draft.trim() }).then(() => setDraft('')),
+            },
+            t('createCategory'),
+          ),
+        ),
+        categories.length === 0
+          ? h('p', { style: styles.emptyHint }, t('newCategory'))
+          : h(
+              'div',
+              null,
+              ...categories.map((category, index) =>
+                h(
+                  'div',
+                  { key: category.id, style: styles.categoryRow, 'data-skill-hub-category': category.id },
+                  h('input', {
+                    style: { ...styles.formInput, flex: '1 1 160px' },
+                    value: names[category.id] ?? category.name,
+                    'aria-label': t('categoryName'),
+                    onChange: (event) => setNames((current) => ({ ...current, [category.id]: event.target.value })),
+                  }),
+                  h(
+                    'button',
+                    {
+                      type: 'button',
+                      style: styles.buttonSmall,
+                      disabled: (names[category.id] ?? '').trim() === '',
+                      onClick: () => run({ op: 'category.rename', id: category.id, name: names[category.id] }),
+                    },
+                    t('save'),
+                  ),
+                  h(
+                    'button',
+                    {
+                      type: 'button',
+                      style: styles.buttonSmall,
+                      onClick: () => move(index, -1),
+                      'aria-label': t('moveUp'),
+                    },
+                    '↑',
+                  ),
+                  h(
+                    'button',
+                    {
+                      type: 'button',
+                      style: styles.buttonSmall,
+                      onClick: () => move(index, 1),
+                      'aria-label': t('moveDown'),
+                    },
+                    '↓',
+                  ),
+                  h(
+                    'button',
+                    {
+                      type: 'button',
+                      style: styles.buttonSmall,
+                      onClick: () => {
+                        if (confirming === category.id) {
+                          run({ op: 'category.delete', id: category.id }).then(() => setConfirming(undefined));
+                        } else {
+                          setConfirming(category.id);
+                        }
+                      },
+                      title: t('deleteCategoryConfirm'),
+                    },
+                    confirming === category.id ? t('deleteCategoryConfirm') : t('deleteCategory'),
+                  ),
+                ),
+              ),
+            ),
+      );
+    }
+
     /** Página principal. */
     function Panel(props) {
       const t = props.t;
@@ -1561,6 +1904,9 @@ window.__ModuleLoader__.load({
       const [busy, setBusy] = React.useState({});
       const [notice, setNotice] = React.useState(undefined);
       const [dialog, setDialog] = React.useState(undefined);
+      const [store, setStore] = React.useState({ categories: [], assignments: {} });
+      const [categoryFilter, setCategoryFilter] = React.useState('all');
+      const [overCategory, setOverCategory] = React.useState(undefined);
 
       const load = React.useCallback(
         async (workspace) => {
@@ -1578,6 +1924,37 @@ window.__ModuleLoader__.load({
       React.useEffect(() => {
         load(cwd);
       }, [load, cwd]);
+
+      React.useEffect(() => {
+        let alive = true;
+        request('/state')
+          .then((data) => {
+            if (alive) {
+              setStore({
+                categories: Array.isArray(data?.categories) ? data.categories : [],
+                assignments: data?.assignments ?? {},
+              });
+            }
+          })
+          .catch(() => undefined);
+        return () => {
+          alive = false;
+        };
+      }, []);
+
+      React.useEffect(() => {
+        if (categoryFilter === 'all' || categoryFilter === 'none') return;
+        if (!store.categories.some((category) => category.id === categoryFilter)) setCategoryFilter('all');
+      }, [store.categories, categoryFilter]);
+
+      const applyOp = async (body) => {
+        const next = await request('/state', { method: 'POST', body });
+        setStore({
+          categories: Array.isArray(next?.categories) ? next.categories : [],
+          assignments: next?.assignments ?? {},
+        });
+        return next;
+      };
 
       const toggleFold = (id) => {
         setFolds((current) => {
@@ -1604,6 +1981,14 @@ window.__ModuleLoader__.load({
         if (stateFilter === 'on' && !skill.modelInvocable) return false;
         if (stateFilter === 'off' && skill.modelInvocable) return false;
         if (sourceSet !== null && !sourceSet.has(skill.level)) return false;
+        if (categoryFilter !== 'all') {
+          const category = store.assignments[skill.name]?.category;
+          if (categoryFilter === 'none') {
+            if (category !== undefined) return false;
+          } else if (category !== categoryFilter) {
+            return false;
+          }
+        }
         if (markSet !== null && markSet.size > 0) {
           const marks = new Set();
           if (skill.fileState === 'provider-file') marks.add('plugin');
@@ -1634,6 +2019,21 @@ window.__ModuleLoader__.load({
       const totalTokens = filtered
         .filter((skill) => skill.modelInvocable)
         .reduce((sum, skill) => sum + skill.summaryTokens, 0);
+
+      const categoryCounts = { total: skills.length, none: 0, byCategory: new Map() };
+      for (const skill of skills) {
+        const category = store.assignments[skill.name]?.category;
+        if (category === undefined) categoryCounts.none += 1;
+        else categoryCounts.byCategory.set(category, (categoryCounts.byCategory.get(category) ?? 0) + 1);
+      }
+
+      const assignName = async (name, categoryId) => {
+        try {
+          await applyOp({ op: 'assign', name, categoryId });
+        } catch (problem) {
+          setNotice(problem?.message ?? String(problem));
+        }
+      };
 
       const activeFilters =
         (sourceFilter !== null ? 1 : 0) + (markFilter !== null ? 1 : 0) + (stateFilter !== 'all' ? 1 : 0);
@@ -1867,6 +2267,18 @@ window.__ModuleLoader__.load({
             : null,
         ),
 
+        h(CategoryBar, {
+          t,
+          categories: store.categories,
+          counts: categoryCounts,
+          current: categoryFilter,
+          over: overCategory,
+          onOver: setOverCategory,
+          onFilter: setCategoryFilter,
+          onAssignName: assignName,
+          onManage: () => setDialog({ kind: 'categories' }),
+        }),
+
         notice === undefined
           ? null
           : h(
@@ -1983,6 +2395,13 @@ window.__ModuleLoader__.load({
                       }
                     },
                   })
+                : dialog.kind === 'categories'
+                  ? h(CategoryManager, {
+                      t,
+                      categories: store.categories,
+                      onClose: () => setDialog(undefined),
+                      onOp: applyOp,
+                    })
                 : dialog.kind === 'trash'
                   ? h(TrashDialog, {
                       t,
@@ -1999,7 +2418,17 @@ window.__ModuleLoader__.load({
 
         detail === undefined
           ? null
-          : h(Detail, { skill: detail, t, onClose: () => setDetail(undefined) }),
+          : h(Detail, {
+              skill: detail,
+              t,
+              onClose: () => setDetail(undefined),
+              categories: store.categories,
+              assignment: store.assignments[detail.name],
+              onAssign: (skill, categoryId) => assignName(skill.name, categoryId),
+              onNote: async (skill, note) => {
+                await applyOp({ op: 'note', name: skill.name, note });
+              },
+            }),
       );
     }
 
