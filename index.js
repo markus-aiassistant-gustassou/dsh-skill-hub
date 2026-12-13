@@ -20,7 +20,14 @@ import { createTrash } from './lib/trash.js';
 import { applyStateOp, openStateStore } from './lib/state.js';
 import { importSkills } from './lib/import-skills.js';
 
-const VERSION = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')).version;
+/** Lê a versão a cada montagem, para refletir o pacote em disco. */
+function readVersion() {
+  try {
+    return JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')).version;
+  } catch {
+    return 'desconhecida';
+  }
+}
 
 export { Config };
 
@@ -43,7 +50,7 @@ export function apply(ctx, applied) {
   const dataDir = config.dataDir !== '' ? config.dataDir : join(dshHome, 'dsh-skill-hub');
 
   const deps = {
-    version: VERSION,
+    version: readVersion(),
     loadedAt: new Date().toISOString(),
     config,
     dshHome,
