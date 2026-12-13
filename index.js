@@ -14,6 +14,7 @@ import { join } from 'node:path';
 
 import { Config, resolveConfig } from './lib/config.js';
 import { createRoutes, PREFIX } from './lib/routes.js';
+import { resolveTargets } from './lib/catalog.js';
 
 const VERSION = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')).version;
 
@@ -39,14 +40,21 @@ export function apply(ctx, applied) {
 
   const deps = {
     version: VERSION,
+    loadedAt: new Date().toISOString(),
     config,
     dshHome,
     agentsHome,
     dataDir,
     logger,
     ctx,
-    skills: () => ctx.get?.('skills', false) ?? ctx.skills,
-    sessions: () => ctx.sessions,
+    get skills() {
+      return ctx.get?.('skills', false) ?? ctx.skills;
+    },
+    get sessions() {
+      return ctx.sessions;
+    },
+    providerDisabled: () => new Set(),
+    resolveTargets: (options) => resolveTargets(deps, options),
   };
 
   const handler = createRoutes(deps);

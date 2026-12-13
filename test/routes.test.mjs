@@ -22,7 +22,7 @@ function makeReq(method, pathname, headers = {}) {
 }
 
 function setup() {
-  return createRoutes({ version: '0.1.0' });
+  return createRoutes({ version: '0.1.0', loadedAt: '2026-12-13T00:00:00.000Z' });
 }
 
 async function call(handler, req) {
@@ -34,7 +34,9 @@ async function call(handler, req) {
 test('GET /skill-hub/health responde ok com a versão', async () => {
   const result = await call(setup(), makeReq('GET', `${PREFIX}/health`));
   assert.equal(result.status, 200);
-  assert.deepEqual(result.body, { ok: true, version: '0.1.0' });
+  assert.equal(result.body.ok, true);
+  assert.equal(result.body.version, '0.1.0');
+  assert.equal(result.body.loadedAt, '2026-12-13T00:00:00.000Z');
   assert.equal(result.headers['Cache-Control'], 'no-store');
 });
 
@@ -80,4 +82,86 @@ test('método errado responde 405', async () => {
   const result = await call(setup(), makeReq('POST', `${PREFIX}/health`));
   assert.equal(result.status, 405);
   assert.equal(result.body.error.code, 'method-not-allowed');
+});
+
+function catalogDeps(overrides = {}) {
+  const skills = {
+    async list({ cwd }) {
+      return [
+        {
+          name: 'demo',
+          description: 'uma demo',
+          whenToUse: 'para testar',
+          invocation: { modelInvocable: true, userInvocable: true },
+          source: 'user-dsh',
+          provider: 'filesystem',
+          path: '/raiz/.dsh/skills/demo/SKILL.md',
+        },
+      ];
+    },
+    async get(name) {
+      return { name, content: 'corpo da demo' };
+    },
+  };
+  const sessions = { list: () => [{ header: { cwd: '/obra' } }] };
+  return {
+    version: '0.1.0',
+    config: { extraAgents: false, extraAgentDirs: [] },
+    dshHome: '/raiz/.dsh',
+    agentsHome: '/raiz/.agents',
+    dataDir: '/raiz/.dsh/dsh-skill-hub',
+    logger: { warn() {} },
+    skills,
+    sessions,
+    providerDisabled: () => new Set(),
+    ...overrides,
+  };
+}
+
+test('GET /skill-hub/list devolve workspaces, grupos e skills', async () => {
+  const handler = createRoutes(catalogDeps());
+  const result = await call(handler, makeReq('GET', `${PREFIX}/list?cwd=/obra`));
+  assert.equal(result.status, 200);
+  assert.equal(result.body.complete, true);
+  assert.equal(result.body.workspaces[0].root, '/obra');
+  assert.equal(result.body.groups[0].id, 'user-dsh');
+  assert.equal(result.body.skills[0].name, 'demo');
+  assert.equal(result.body.skills[0].summaryTokens, 5);
+});
+
+test('GET /skill-hub/list responde 200 e incompleto quando o registro falha', async () => {
+  const deps = catalogDeps({
+    skills: {
+      async list() {
+        throw new Error('registro fora');
+      },
+    },
+  });
+  const handler = createRoutes(deps);
+  const result = await call(handler, makeReq('GET', `${PREFIX}/list`));
+  assert.equal(result.status, 200);
+  assert.equal(result.body.complete, false);
+  assert.deepEqual(result.body.skills, []);
+});
+
+test('GET /skill-hub/read devolve o corpo da skill', async () => {
+  const handler = createRoutes(catalogDeps());
+  const result = await call(handler, makeReq('GET', `${PREFIX}/read?name=demo&cwd=/obra`));
+  assert.equal(result.status, 200);
+  assert.equal(result.body.name, 'demo');
+  assert.equal(result.body.body, 'corpo da demo');
+  assert.equal(result.body.totalTokens, 5 + 4);
+});
+
+test('GET /skill-hub/read sem nome responde 400', async () => {
+  const handler = createRoutes(catalogDeps());
+  const result = await call(handler, makeReq('GET', `${PREFIX}/read`));
+  assert.equal(result.status, 400);
+  assert.equal(result.body.error.code, 'bad-request');
+});
+
+test('GET /skill-hub/read de skill inexistente responde 404', async () => {
+  const handler = createRoutes(catalogDeps());
+  const result = await call(handler, makeReq('GET', `${PREFIX}/read?name=fantasma`));
+  assert.equal(result.status, 404);
 });
