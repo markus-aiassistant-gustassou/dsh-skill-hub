@@ -15,6 +15,7 @@ import { join } from 'node:path';
 import { Config, resolveConfig } from './lib/config.js';
 import { createRoutes, PREFIX } from './lib/routes.js';
 import { resolveTargets } from './lib/catalog.js';
+import { setModelInvocable } from './lib/mutations.js';
 
 const VERSION = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')).version;
 
@@ -53,8 +54,8 @@ export function apply(ctx, applied) {
     get sessions() {
       return ctx.sessions;
     },
-    providerDisabled: () => new Set(),
     resolveTargets: (options) => resolveTargets(deps, options),
+    toggle: (input) => setModelInvocable(deps, input),
   };
 
   const handler = createRoutes(deps);

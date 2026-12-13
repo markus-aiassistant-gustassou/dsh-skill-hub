@@ -171,18 +171,6 @@ test('uma origem que falha deixa a lista incompleta, mas não vazia', async () =
   assert.equal(catalog.skills.length, 1);
 });
 
-test('o estado do painel desliga skill sem arquivo próprio', async () => {
-  const { deps } = setup(
-    {
-      '/obra/a': [entry({ name: 'de-plugin', provider: 'plugin-x', source: 'runtime', path: undefined })],
-      '/obra/b': [],
-    },
-    { providerDisabled: () => new Set(['plugin-x|de-plugin']) },
-  );
-  const catalog = await collectCatalog(deps, { cwd: '/obra/a' });
-  assert.equal(catalog.skills[0].modelInvocable, false);
-});
-
 test('os grupos saem ordenados pelo rank e contam as skills', async () => {
   const { deps } = setup({
     '/obra/a': [

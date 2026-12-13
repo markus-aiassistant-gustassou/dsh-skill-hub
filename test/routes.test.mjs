@@ -165,3 +165,38 @@ test('GET /skill-hub/read de skill inexistente responde 404', async () => {
   const result = await call(handler, makeReq('GET', `${PREFIX}/read?name=fantasma`));
   assert.equal(result.status, 404);
 });
+
+test('POST /skill-hub/toggle repassa nome, workspace e estado', async () => {
+  const calls = [];
+  const deps = catalogDeps({
+    toggle: async (input) => {
+      calls.push(input);
+      return { name: input.name, modelInvocable: input.enabled, path: '/raiz/.dsh/skills/demo/SKILL.md' };
+    },
+  });
+  const handler = createRoutes(deps);
+  const req = makeReq('POST', `${PREFIX}/toggle`, { 'content-type': 'application/json' });
+  req[Symbol.asyncIterator] = async function* iterator() {
+    yield Buffer.from(JSON.stringify({ name: 'demo', cwd: '/obra', enabled: false }));
+  };
+  const result = await call(handler, req);
+  assert.equal(result.status, 200);
+  assert.equal(result.body.modelInvocable, false);
+  assert.deepEqual(calls, [{ name: 'demo', cwd: '/obra', enabled: false }]);
+});
+
+test('POST /skill-hub/toggle sem nome responde 400', async () => {
+  const handler = createRoutes(catalogDeps({ toggle: async () => ({}) }));
+  const req = makeReq('POST', `${PREFIX}/toggle`);
+  req[Symbol.asyncIterator] = async function* iterator() {
+    yield Buffer.from('{}');
+  };
+  const result = await call(handler, req);
+  assert.equal(result.status, 400);
+});
+
+test('GET /skill-hub/toggle responde 405', async () => {
+  const handler = createRoutes(catalogDeps({ toggle: async () => ({}) }));
+  const result = await call(handler, makeReq('GET', `${PREFIX}/toggle`));
+  assert.equal(result.status, 405);
+});

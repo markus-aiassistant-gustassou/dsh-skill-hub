@@ -334,7 +334,41 @@ window.__ModuleLoader__.load({
         fontSize: '11px',
         whiteSpace: 'nowrap',
       },
-      rowActions: { display: 'flex', alignItems: 'center', gap: '6px', flexShrink: 0 },
+      rowActions: { display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 },
+      switchTrack: {
+        position: 'relative',
+        width: '34px',
+        height: '18px',
+        borderRadius: '999px',
+        border: '1px solid var(--dsw-alias-border-l1)',
+        background: 'var(--dsw-alias-border-l2)',
+        cursor: 'pointer',
+        padding: 0,
+        flexShrink: 0,
+      },
+      switchTrackOn: { background: 'var(--dsw-alias-brand-primary)' },
+      switchKnob: {
+        position: 'absolute',
+        top: '2px',
+        left: '2px',
+        width: '12px',
+        height: '12px',
+        borderRadius: '50%',
+        background: 'var(--dsw-alias-bg-layer-1)',
+        transition: 'left 120ms',
+      },
+      switchKnobOn: { left: '18px' },
+      notice: {
+        border: '1px solid var(--dsw-alias-state-error-primary)',
+        color: 'var(--dsw-alias-state-error-primary)',
+        borderRadius: '8px',
+        padding: '8px 10px',
+        fontSize: '12px',
+        display: 'flex',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        gap: '8px',
+      },
       card: {
         border: '1px solid var(--dsw-alias-border-l1)',
         background: 'var(--dsw-alias-bg-layer-1)',
@@ -533,7 +567,7 @@ window.__ModuleLoader__.load({
 
     /** Linha de uma skill. */
     function Row(props) {
-      const { skill, t, onDetail } = props;
+      const { skill, t, onDetail, onToggle, busy } = props;
       const badges = [];
       if (!skill.modelInvocable) badges.push(h('span', { key: 'off', style: styles.badgeOff }, t('disabled')));
       if (skill.fileState === 'virtual') badges.push(h('span', { key: 'nofile', style: styles.badge }, t('markNoFile')));
@@ -567,6 +601,31 @@ window.__ModuleLoader__.load({
         h(
           'div',
           { style: styles.rowActions },
+          skill.fileState === 'editable'
+            ? h(
+                'button',
+                {
+                  type: 'button',
+                  role: 'switch',
+                  'aria-checked': skill.modelInvocable,
+                  'aria-label': `${skill.name}: ${skill.modelInvocable ? t('stateOn') : t('stateOff')}`,
+                  'data-skill-hub-toggle': skill.name,
+                  style: {
+                    ...styles.switchTrack,
+                    ...(skill.modelInvocable ? styles.switchTrackOn : {}),
+                    opacity: busy ? 0.5 : 1,
+                  },
+                  disabled: busy === true,
+                  onClick: () => onToggle(skill),
+                },
+                h('span', {
+                  style: {
+                    ...styles.switchKnob,
+                    ...(skill.modelInvocable ? styles.switchKnobOn : {}),
+                  },
+                }),
+              )
+            : null,
           h(
             'button',
             {
@@ -583,7 +642,7 @@ window.__ModuleLoader__.load({
 
     /** Grupo de origem, dobrável. */
     function Group(props) {
-      const { group, skills, open, onToggle, t, onDetail } = props;
+      const { group, skills, open, onToggle, t, onDetail, onToggleSkill, busy } = props;
       const label = groupLabel(group.id, t);
       return h(
         'section',
@@ -605,7 +664,16 @@ window.__ModuleLoader__.load({
           h('span', { style: styles.groupCount }, `${group.count}`),
         ),
         open
-          ? skills.map((skill) => h(Row, { key: skill.name, skill, t, onDetail }))
+          ? skills.map((skill) =>
+              h(Row, {
+                key: skill.name,
+                skill,
+                t,
+                onDetail,
+                onToggle: onToggleSkill,
+                busy: busy[skill.name] === true,
+              }),
+            )
           : null,
       );
     }
@@ -731,6 +799,8 @@ window.__ModuleLoader__.load({
       });
       const [model, setModel] = React.useState({ phase: 'loading', data: undefined, error: undefined });
       const [detail, setDetail] = React.useState(undefined);
+      const [busy, setBusy] = React.useState({});
+      const [notice, setNotice] = React.useState(undefined);
 
       const load = React.useCallback(
         async (workspace) => {
@@ -832,6 +902,41 @@ window.__ModuleLoader__.load({
       };
 
       const refreshing = model.phase === 'loading';
+
+      const onToggle = async (skill) => {
+        if (busy[skill.name] === true) return;
+        setBusy((current) => ({ ...current, [skill.name]: true }));
+        setNotice(undefined);
+        try {
+          const result = await request('/toggle', {
+            method: 'POST',
+            body: { name: skill.name, cwd: skill.workspaceRoot, enabled: !skill.modelInvocable },
+          });
+          setModel((current) =>
+            current.data === undefined
+              ? current
+              : {
+                  ...current,
+                  data: {
+                    ...current.data,
+                    skills: current.data.skills.map((candidate) =>
+                      candidate.name === skill.name
+                        ? { ...candidate, modelInvocable: result.modelInvocable }
+                        : candidate,
+                    ),
+                  },
+                },
+          );
+        } catch (error) {
+          setNotice(error?.message ?? String(error));
+        } finally {
+          setBusy((current) => {
+            const next = { ...current };
+            delete next[skill.name];
+            return next;
+          });
+        }
+      };
 
       return h(
         'div',
@@ -971,6 +1076,19 @@ window.__ModuleLoader__.load({
             : null,
         ),
 
+        notice === undefined
+          ? null
+          : h(
+              'div',
+              { style: styles.notice, role: 'status' },
+              h('span', null, notice),
+              h(
+                'button',
+                { type: 'button', style: styles.buttonSmall, onClick: () => setNotice(undefined) },
+                t('close'),
+              ),
+            ),
+
         model.phase === 'error'
           ? h(
               'section',
@@ -1008,6 +1126,8 @@ window.__ModuleLoader__.load({
                       onToggle: () => toggleFold(group.id),
                       t,
                       onDetail: setDetail,
+                      onToggleSkill: onToggle,
+                      busy,
                     }),
                   ),
                 ),
