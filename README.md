@@ -31,9 +31,10 @@ rede e sem dependências de tempo de execução.
   Google Antigravity, Windsurf, Qoder e Trae aparecem somente para leitura.
 - **Custo em tokens**: estimativa por skill (descrição mais quando usar) e
   total do que fica sempre no prompt.
-- **Idioma e configurações**: seletor de idioma no cabeçalho (português e
-  inglês) e botão que abre a página do plugin no painel de Plugins, com a
-  seção de configurações (idioma padrão e pastas de outros agentes).
+- **Idioma e configurações**: a interface segue o idioma ativo do DSH (inglês,
+  português, espanhol e chinês). O botão de engrenagem no canto superior direito
+  do cabeçalho abre a página do plugin no painel de Plugins, com abas Geral e
+  Sobre e interruptor para as pastas de outros agentes.
 
 ## Instalação
 
@@ -52,7 +53,7 @@ Skills** aparece na barra lateral.
 
 | Campo | Padrão | Uso |
 | --- | --- | --- |
-| `language` | `pt-BR` | idioma inicial do painel quando o navegador ainda não escolheu |
+| `language` | `pt-BR` | campo legado aceito pelas rotas; a interface segue o idioma do DSH |
 | `dataDir` | vazio | estado e lixeira; vazio usa `$DSH_HOME/dsh-skill-hub` |
 | `extraAgents` | `true` | listar pastas de outros agentes, somente leitura |
 | `extraAgentDirs` | `[]` | raízes extras `{ id, label, path }` |

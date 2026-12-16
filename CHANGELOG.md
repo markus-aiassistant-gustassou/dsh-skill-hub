@@ -6,11 +6,15 @@ estável e o formato dos dados estiver congelado.
 
 ## 0.3.0
 
-- Seletor de idioma no cabeçalho do painel (Português e English), com a
-  escolha guardada no estado do host e no navegador.
-- Botão de configurações que abre a página deste bundle no painel de Plugins
-  do DSH, com seção própria para o idioma padrão e para as pastas de outros
-  agentes.
+- Interface no padrão de plugins do DSH: átomos nativos, selects com busca,
+  abas nativas de categorias e de configurações, interruptor nativo, modais
+  nativos, visualizador de log redimensionável e atalho de engrenagem para as
+  configurações do bundle.
+- Quatro dicionários de interface (`en`, `pt`, `es`, `zh`) e metadados
+  localizáveis em `locale/`. A interface segue o idioma ativo do DSH; o
+  seletor de idioma próprio saiu do cabeçalho.
+- Página de configurações com abas Geral e Sobre; as pastas de outros agentes
+  continuam num interruptor nativo.
 
 ## 0.2.0
 

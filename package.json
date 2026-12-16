@@ -9,7 +9,8 @@
     ".": "./index.js",
     "./client": "./client.js",
     "./icon": "./icon.svg",
-    "./package.json": "./package.json"
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json"
   },
   "dsh": {
     "bundle": {
@@ -33,6 +34,7 @@
     "index.js",
     "client.js",
     "lib",
+    "locale/*.json",
     "cordis.patch.yml",
     "icon.svg",
     "README.md",
