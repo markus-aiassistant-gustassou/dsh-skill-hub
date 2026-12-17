@@ -15,6 +15,9 @@ estável e o formato dos dados estiver congelado.
   seletor de idioma próprio saiu do cabeçalho.
 - Página de configurações com abas Geral e Sobre; as pastas de outros agentes
   continuam num interruptor nativo.
+- A descrição da skill aparece inteira na lista, sem o corte em duas linhas,
+  e em telas estreitas os botões da linha passam para baixo para dar largura
+  ao texto.
 
 ## 0.2.0
 

@@ -1261,12 +1261,13 @@ window.__ModuleLoader__.load({
       row: {
         display: 'flex',
         alignItems: 'flex-start',
+        flexWrap: 'wrap',
         gap: '12px',
         padding: '10px 14px',
         borderTop: '1px solid var(--dsw-alias-border-l1)',
       },
       rowOff: { opacity: 0.62 },
-      rowMain: { flex: 1, minWidth: 0 },
+      rowMain: { flex: '1 1 220px', minWidth: 0 },
       rowName: {
         display: 'flex',
         alignItems: 'center',
@@ -1280,10 +1281,7 @@ window.__ModuleLoader__.load({
         fontSize: '12.5px',
         lineHeight: 1.5,
         color: 'var(--dsw-alias-label-secondary)',
-        display: '-webkit-box',
-        WebkitLineClamp: 2,
-        WebkitBoxOrient: 'vertical',
-        overflow: 'hidden',
+        overflowWrap: 'anywhere',
       },
       badge: {
         border: '1px solid var(--dsw-alias-border-l1)',
@@ -1302,7 +1300,14 @@ window.__ModuleLoader__.load({
         fontSize: '11px',
         whiteSpace: 'nowrap',
       },
-      rowActions: { display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 },
+      rowActions: {
+        display: 'flex',
+        alignItems: 'center',
+        gap: '8px',
+        flexWrap: 'wrap',
+        flexShrink: 0,
+        marginLeft: 'auto',
+      },
       notice: {
         border: '1px solid var(--dsw-alias-state-error-primary)',
         color: 'var(--dsw-alias-state-error-primary)',

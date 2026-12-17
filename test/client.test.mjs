@@ -365,3 +365,24 @@ test('metadados localizáveis cobrem en, pt, es e zh', () => {
   assert.equal(PACKAGE.exports['./locale/*.json'], './locale/*.json');
   assert.ok(PACKAGE.files.includes('locale/*.json'));
 });
+
+test('a descrição da skill aparece inteira na lista', () => {
+  const start = CLIENT.indexOf('rowDescription: {');
+  assert.notEqual(start, -1, 'estilo rowDescription não encontrado');
+  const open = CLIENT.indexOf('{', start);
+  const block = CLIENT.slice(open, matchingBrace(CLIENT, open) + 1);
+  assert.doesNotMatch(block, /WebkitLineClamp/, 'a descrição não pode ser limitada em linhas');
+  assert.doesNotMatch(block, /WebkitBoxOrient/, 'a descrição não pode usar caixa de linha');
+  assert.doesNotMatch(block, /display:\s*['"]-webkit-box['"]/, 'a descrição deve fluir como texto normal');
+  assert.doesNotMatch(block, /overflow:\s*['"]hidden['"]/, 'a descrição não pode esconder o excesso');
+  assert.match(block, /overflowWrap:\s*['"]anywhere['"]/, 'palavras longas devem quebrar dentro da coluna');
+  assert.match(CLIENT, /h\('p', \{ style: styles\.rowDescription \}, skill\.description\)/);
+
+  const rowStart = CLIENT.indexOf('row: {');
+  assert.notEqual(rowStart, -1, 'estilo row não encontrado');
+  const rowOpen = CLIENT.indexOf('{', rowStart);
+  const rowBlock = CLIENT.slice(rowOpen, matchingBrace(CLIENT, rowOpen) + 1);
+  assert.match(rowBlock, /flexWrap:\s*['"]wrap['"]/, 'a linha precisa quebrar em telas estreitas');
+  assert.match(CLIENT, /rowMain:\s*\{\s*flex:\s*['"]1 1 220px['"]/, 'o texto precisa de largura mínima própria');
+  assert.match(CLIENT, /rowActions:\s*\{[^}]*flexWrap:\s*['"]wrap['"]/, 'os botões precisam quebrar linha quando faltar espaço');
+});
