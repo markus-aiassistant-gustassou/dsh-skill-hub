@@ -27,6 +27,15 @@ rede e sem dependências de tempo de execução.
   expurgo; nada é sobrescrito.
 - **Categorias e notas**: crie categorias, arraste uma skill para uma delas,
   filtre por categoria, reordene e escreva uma nota por skill.
+- **Biblioteca de prompts no compositor**: um botão na fileira esquerda do
+  campo de mensagem abre o mesmo menu em qualquer acesso ao DSH, no navegador
+  e no app. O menu lista os prompts salvos e as skills escolhidas, sem enviar
+  nada: escolher um prompt insere o texto no rascunho e escolher uma skill
+  insere `/nome-da-skill `. É possível adicionar prompts com nome e texto de
+  várias linhas, remover com confirmação e escolher, entre as skills que o
+  usuário pode invocar na sessão, quais aparecem no menu. Os três prompts
+  iniciais são gravados uma vez no idioma ativo e não voltam depois de
+  removidos.
 - **Pastas de outros agentes**: Claude Code, Codex, GitHub Copilot, Cursor,
   Google Antigravity, Windsurf, Qoder e Trae aparecem somente para leitura.
 - **Custo em tokens**: estimativa por skill (descrição mais quando usar) e
@@ -81,11 +90,15 @@ nome, e o caminho vem de uma nova resolução no registro oficial.
 | `/trash/restore` | POST | restaurar |
 | `/trash/purge` | POST | apagar para sempre |
 | `/state` | GET, POST | categorias, ordem e notas |
+| `/prompt-library` | GET, POST | prompts e skills escolhidas; POST aceita `seed`, `add`, `remove`, `import` e `setSkills` |
 
 ## Onde ficam os dados
 
 - Estado do painel: `$DSH_HOME/dsh-skill-hub/state.json`, gravado por troca
   atômica. Documento corrompido degrada para o estado vazio.
+- Biblioteca de prompts e skills escolhidas:
+  `$DSH_HOME/dsh-skill-hub/prompts.json`, gravado por troca atômica. Arquivo
+  corrompido gera erro e não é sobrescrito nem reinicializado.
 - Lixeira: `$DSH_HOME/dsh-skill-hub/trash/<id>/`, com `meta.json` e o conteúdo
   movido.
 
@@ -96,6 +109,9 @@ nome, e o caminho vem de uma nova resolução no registro oficial.
   4 MB de texto expandido. Zip64, entrada cifrada, compressão desconhecida e
   caminho que escapa são recusados com o nome da entrada.
 - Importação e criação nunca sobrescrevem: skill existente é pulada.
+- Prompt: nome com até 60 caracteres, texto com até 10.000, no máximo 50
+  prompts e nomes repetidos recusados sem diferenciar acentos, maiúsculas e
+  espaços extras. A escolha de skills aceita até 200 nomes válidos.
 - Skill ligada por symlink não é excluída.
 - Skill embutida ou fornecida por plugin aparece com selo e sem interruptor,
   para não fingir um controle que o DSH não obedece.

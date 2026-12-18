@@ -26,7 +26,14 @@ window.__ModuleLoader__.load({
       SegmentedTabs,
       SegmentedControl,
       Modal,
+      Toast,
       IconSettingsOutlineRegular,
+      IconListPenOutlineRegular,
+      IconPlusOutlineRegular,
+      IconTrashOutlineRegular,
+      IconSkillOutlineRegular,
+      IconChevronLeftOutlineRegular,
+      IconWarningOutlineRegular,
     } = require('@deepseek-ai/dsh-client-ui-primitives/client');
     const h = React.createElement;
 
@@ -34,6 +41,8 @@ window.__ModuleLoader__.load({
     const NS = 'skill-hub';
     /** Identificador da linha e da página. */
     const PANEL_ID = 'skill-hub';
+    /** Identificador do botão da biblioteca no compositor. */
+    const PROMPT_MENU_ID = 'prompt-library';
     /** Chave das preferências de visualização no navegador. */
     const VIEW_KEY = 'dsh-skill-hub:view';
     /** Nome do pacote no perfil; o botão de configurações abre a página dele. */
@@ -207,6 +216,31 @@ window.__ModuleLoader__.load({
       allMarks: 'All marks',
       growLog: 'Increase height',
       shrinkLog: 'Decrease height',
+      promptButton: 'Prompt library',
+      promptSectionPrompts: 'Prompts',
+      promptSectionSkills: 'Skills',
+      promptEmpty: 'No prompts saved',
+      promptAdd: 'Add prompt',
+      promptRemove: 'Remove prompt',
+      promptChooseSkills: 'Choose skills',
+      promptBack: 'Back',
+      promptRemoveMessage: 'Remove "{name}"?',
+      promptRemoveConfirm: 'Remove',
+      promptDone: 'Done',
+      promptTextLabel: 'Prompt',
+      promptInsertFailed: 'Could not insert into the message field. Try again.',
+      promptSkillsHint: 'Choose the skills that should appear in the message menu. Only skills you can invoke in this session are offered.',
+      promptSkillsEmpty: 'No skills available to invoke in this workspace.',
+      promptSeed1: 'Run the tests and fix failures',
+      promptSeed2: 'Summarize the diff',
+      promptSeed3: 'Explain before changing',
+      errorNameEmpty: 'Enter a name.',
+      errorNameTooLong: 'The name is too long.',
+      errorTextEmpty: 'Enter the prompt text.',
+      errorTextTooLong: 'The prompt text is too long.',
+      errorDuplicate: 'A prompt with this name already exists.',
+      errorLimit: 'The prompt library is full.',
+      errorPromptStoreCorrupt: 'Could not read the prompt library file.',
     };
 
     const pt = {
@@ -374,6 +408,31 @@ window.__ModuleLoader__.load({
       allMarks: 'Todas as marcas',
       growLog: 'Aumentar altura',
       shrinkLog: 'Diminuir altura',
+      promptButton: 'Biblioteca de prompts',
+      promptSectionPrompts: 'Prompts',
+      promptSectionSkills: 'Skills',
+      promptEmpty: 'Nenhum prompt salvo',
+      promptAdd: 'Adicionar prompt',
+      promptRemove: 'Remover prompt',
+      promptChooseSkills: 'Escolher skills',
+      promptBack: 'Voltar',
+      promptRemoveMessage: 'Remover "{name}"?',
+      promptRemoveConfirm: 'Remover',
+      promptDone: 'Concluir',
+      promptTextLabel: 'Prompt',
+      promptInsertFailed: 'Não foi possível inserir no campo de mensagem. Tente de novo.',
+      promptSkillsHint: 'Escolha as skills que devem aparecer no menu da mensagem. Só são oferecidas as skills que você pode invocar nesta sessão.',
+      promptSkillsEmpty: 'Nenhuma skill disponível para invocar neste workspace.',
+      promptSeed1: 'Rode os testes e corrija',
+      promptSeed2: 'Resuma o diff',
+      promptSeed3: 'Explique antes de mudar',
+      errorNameEmpty: 'Digite um nome.',
+      errorNameTooLong: 'O nome é longo demais.',
+      errorTextEmpty: 'Digite o texto do prompt.',
+      errorTextTooLong: 'O texto do prompt é longo demais.',
+      errorDuplicate: 'Já existe um prompt com este nome.',
+      errorLimit: 'A biblioteca de prompts está cheia.',
+      errorPromptStoreCorrupt: 'Não foi possível ler o arquivo da biblioteca de prompts.',
     };
 
     const es = {
@@ -541,6 +600,31 @@ window.__ModuleLoader__.load({
       allMarks: 'Todas las marcas',
       growLog: 'Aumentar altura',
       shrinkLog: 'Disminuir altura',
+      promptButton: 'Biblioteca de prompts',
+      promptSectionPrompts: 'Prompts',
+      promptSectionSkills: 'Skills',
+      promptEmpty: 'No hay prompts guardados',
+      promptAdd: 'Añadir prompt',
+      promptRemove: 'Quitar prompt',
+      promptChooseSkills: 'Elegir skills',
+      promptBack: 'Volver',
+      promptRemoveMessage: '¿Quitar "{name}"?',
+      promptRemoveConfirm: 'Quitar',
+      promptDone: 'Listo',
+      promptTextLabel: 'Prompt',
+      promptInsertFailed: 'No se pudo insertar en el campo de mensaje. Inténtalo de nuevo.',
+      promptSkillsHint: 'Elige las skills que deben aparecer en el menú del mensaje. Solo se ofrecen las skills que puedes invocar en esta sesión.',
+      promptSkillsEmpty: 'No hay skills disponibles para invocar en este espacio de trabajo.',
+      promptSeed1: 'Ejecuta las pruebas y corrige',
+      promptSeed2: 'Resume el diff',
+      promptSeed3: 'Explica antes de cambiar',
+      errorNameEmpty: 'Escribe un nombre.',
+      errorNameTooLong: 'El nombre es demasiado largo.',
+      errorTextEmpty: 'Escribe el texto del prompt.',
+      errorTextTooLong: 'El texto del prompt es demasiado largo.',
+      errorDuplicate: 'Ya existe un prompt con este nombre.',
+      errorLimit: 'La biblioteca de prompts está llena.',
+      errorPromptStoreCorrupt: 'No se pudo leer el archivo de la biblioteca de prompts.',
     };
 
     const zh = {
@@ -708,6 +792,31 @@ window.__ModuleLoader__.load({
       allMarks: '所有标记',
       growLog: '增加高度',
       shrinkLog: '减少高度',
+      promptButton: '提示词库',
+      promptSectionPrompts: '提示词',
+      promptSectionSkills: '技能',
+      promptEmpty: '尚未保存提示词',
+      promptAdd: '添加提示词',
+      promptRemove: '移除提示词',
+      promptChooseSkills: '选择技能',
+      promptBack: '返回',
+      promptRemoveMessage: '移除“{name}”？',
+      promptRemoveConfirm: '移除',
+      promptDone: '完成',
+      promptTextLabel: '提示词',
+      promptInsertFailed: '无法插入到消息输入框。请再试一次。',
+      promptSkillsHint: '选择要显示在消息菜单中的技能。这里只提供当前会话中可以调用的技能。',
+      promptSkillsEmpty: '此工作区没有可调用的技能。',
+      promptSeed1: '运行测试并修复',
+      promptSeed2: '总结 diff',
+      promptSeed3: '修改前先解释',
+      errorNameEmpty: '请输入名称。',
+      errorNameTooLong: '名称过长。',
+      errorTextEmpty: '请输入提示词文本。',
+      errorTextTooLong: '提示词文本过长。',
+      errorDuplicate: '已存在同名提示词。',
+      errorLimit: '提示词库已满。',
+      errorPromptStoreCorrupt: '无法读取提示词库文件。',
     };
 
     const GROUP_KEYS = {
@@ -764,6 +873,13 @@ window.__ModuleLoader__.load({
       'no-change': 'errorNoChange',
       'invalid-frontmatter': 'errorInvalidFrontmatter',
       'not-effective': 'errorNotEffective',
+      'name-empty': 'errorNameEmpty',
+      'name-too-long': 'errorNameTooLong',
+      'text-empty': 'errorTextEmpty',
+      'text-too-long': 'errorTextTooLong',
+      duplicate: 'errorDuplicate',
+      limit: 'errorLimit',
+      'prompt-store-corrupt': 'errorPromptStoreCorrupt',
       internal: 'errorInternal',
     };
 
@@ -942,6 +1058,7 @@ window.__ModuleLoader__.load({
         emptyMessage,
         clearLabel,
         disabled = false,
+        inline = false,
       }) {
         const [open, setOpen] = React.useState(false);
         const [query, setQuery] = React.useState('');
@@ -957,7 +1074,7 @@ window.__ModuleLoader__.load({
         }
 
         React.useEffect(() => {
-          if (!open) return undefined;
+          if (!open || inline) return undefined;
           function onPointerDown(event) {
             if (rootRef.current !== null && event.target instanceof Node && !rootRef.current.contains(event.target)) {
               close();
@@ -973,7 +1090,7 @@ window.__ModuleLoader__.load({
             document.removeEventListener('pointerdown', onPointerDown);
             document.removeEventListener('keydown', onKeyDown);
           };
-        }, [open]);
+        }, [inline, open]);
 
         function toggle(optionValue) {
           const next = selectedSet.has(optionValue)
@@ -999,10 +1116,16 @@ window.__ModuleLoader__.load({
           selectedOptions.length === 0 ? placeholder : summary(selectedOptions),
         );
 
-        const panel = open
+        const panel = open || inline
           ? h(
               'div',
-              { role: 'group', 'aria-label': label, style: panelStyle },
+              {
+                role: 'group',
+                'aria-label': label,
+                style: inline
+                  ? { ...panelStyle, position: 'static', width: '100%', maxHeight: 260, zIndex: undefined }
+                  : panelStyle,
+              },
               h(Input, {
                 ref: inputRef,
                 value: query,
@@ -1032,7 +1155,7 @@ window.__ModuleLoader__.load({
                   'button',
                   {
                     type: 'button',
-                    disabled: values.length === 0,
+                    disabled: disabled || values.length === 0,
                     onClick: () => onChange([]),
                     style: clearStyle,
                   },
@@ -1050,7 +1173,7 @@ window.__ModuleLoader__.load({
             'data-searchable-multi-select': true,
           },
           h('span', { style: labelStyle }, label),
-          trigger,
+          inline ? null : trigger,
           panel,
         );
       }
@@ -1440,6 +1563,7 @@ window.__ModuleLoader__.load({
       },
       infoValue: { margin: 0, wordBreak: 'break-all' },
       savedNote: { margin: 0, fontSize: '11.5px', color: 'var(--dsw-alias-label-primary)' },
+      promptTrigger: { width: '28px', padding: 0, flex: 'none' },
     };
 
     /** Ícone da barra lateral. */
@@ -2580,6 +2704,567 @@ window.__ModuleLoader__.load({
       );
     }
 
+    /** Prompts iniciais gravados uma única vez na primeira abertura. */
+    function promptSeedEntries(t) {
+      return [
+        { name: 'Prompt 1', text: t('promptSeed1') },
+        { name: 'Prompt 2', text: t('promptSeed2') },
+        { name: 'Prompt 3', text: t('promptSeed3') },
+      ];
+    }
+
+    /** Formulário de um prompt novo. */
+    function PromptAddDialog(props) {
+      const { t, onClose, onSaved } = props;
+      const [name, setName] = React.useState('');
+      const [text, setText] = React.useState('');
+      const [phase, setPhase] = React.useState('idle');
+      const [error, setError] = React.useState(undefined);
+
+      const close = () => {
+        if (phase !== 'saving') onClose();
+      };
+
+      const submit = async (event) => {
+        event.preventDefault();
+        if (phase === 'saving') return;
+        setError(undefined);
+        setPhase('saving');
+        try {
+          const data = await request('/prompt-library', {
+            method: 'POST',
+            body: { op: 'add', name, text },
+          });
+          onSaved(data);
+        } catch (problem) {
+          setError(errorMessage(problem, t));
+          setPhase('idle');
+        }
+      };
+
+      return h(
+        Modal,
+        {
+          open: true,
+          onClose: close,
+          title: t('promptAdd'),
+          closeLabel: t('close'),
+          footer: h(
+            React.Fragment,
+            null,
+            h(Button, { variant: 'ghost', onClick: close, disabled: phase === 'saving' }, t('cancel')),
+            h(
+              Button,
+              {
+                variant: 'primary',
+                type: 'submit',
+                form: 'skill-hub-prompt-form',
+                disabled: phase === 'saving',
+              },
+              phase === 'saving' ? t('saving') : t('save'),
+            ),
+          ),
+        },
+        h(
+          'form',
+          { id: 'skill-hub-prompt-form', style: styles.form, onSubmit: submit },
+          h(
+            'label',
+            { style: styles.formRow },
+            h('span', { style: styles.formLabel }, t('fieldName')),
+            h(Input, {
+              value: name,
+              autoComplete: 'off',
+              'aria-label': t('fieldName'),
+              onChange: (event) => setName(event.target.value),
+              'data-skill-hub-field': 'prompt-name',
+            }),
+          ),
+          h(
+            'label',
+            { style: styles.formRow },
+            h('span', { style: styles.formLabel }, t('promptTextLabel')),
+            h('textarea', {
+              style: { ...styles.formTextarea, minHeight: '140px' },
+              value: text,
+              'aria-label': t('promptTextLabel'),
+              onChange: (event) => setText(event.target.value),
+              'data-skill-hub-field': 'prompt-text',
+            }),
+          ),
+          error === undefined ? null : h('p', { style: styles.formError, role: 'alert' }, error),
+        ),
+      );
+    }
+
+    /** Seleção das skills que aparecem no menu da mensagem. */
+    function PromptSkillsDialog(props) {
+      const { t, catalog, selected, saving, error, onChange, onRetry, onClose } = props;
+      const options = catalog.skills.map((skill) => ({
+        value: skill.name,
+        label: skill.name,
+        disabled: saving,
+      }));
+      let content;
+      if (catalog.phase === 'loading') {
+        content = h('p', { style: styles.hint }, t('loading'));
+      } else if (catalog.phase === 'error') {
+        content = h(
+          'div',
+          { style: styles.formActions },
+          h('span', { style: styles.formError, role: 'alert' }, catalog.error ?? t('errorGeneric')),
+          h(Button, { variant: 'outline', size: 'sm', onClick: onRetry }, t('retry')),
+        );
+      } else if (options.length === 0) {
+        content = h('p', { style: styles.hint }, t('promptSkillsEmpty'));
+      } else {
+        content = h(SearchableMultiSelect, {
+          label: t('promptSectionSkills'),
+          values: selected,
+          options,
+          onChange,
+          summary: (selectedOptions) => t('selectedCount', { count: selectedOptions.length }),
+          placeholder: t('promptSectionSkills'),
+          searchLabel: t('searchOptions'),
+          emptyMessage: t('noMatches'),
+          clearLabel: t('clearSelection'),
+          disabled: saving,
+          inline: true,
+        });
+      }
+      return h(
+        Modal,
+        {
+          open: true,
+          onClose: saving ? () => undefined : onClose,
+          title: t('promptChooseSkills'),
+          closeLabel: t('close'),
+          footer: h(Button, { variant: 'primary', onClick: onClose, disabled: saving }, t('promptDone')),
+        },
+        h(
+          'div',
+          { style: styles.form },
+          h('p', { style: styles.hint }, t('promptSkillsHint')),
+          content,
+          error === undefined ? null : h('p', { style: styles.formError, role: 'alert' }, error),
+        ),
+      );
+    }
+
+    /** Botão e menu da biblioteca de prompts dentro do compositor. */
+    function PromptLibraryEntry(props) {
+      const t = React.useMemo(
+        () => props.t ?? props.appCtx.locale.bind(NS),
+        [props.t, props.appCtx],
+      );
+      const { sessionId, inputActions } = props;
+      const useSessions = typeof props.useSessions === 'function'
+        ? props.useSessions
+        : (selector) => selector({ byId: {} });
+      const cwd = useSessions((sessions) => sessions?.byId?.[sessionId]?.cwd ?? '');
+      const rootRef = React.useRef(null);
+      const noticeSeq = React.useRef(0);
+      const skillsBusyRef = React.useRef(false);
+      const removeBusyRef = React.useRef(false);
+      const [menuOpen, setMenuOpen] = React.useState(false);
+      const [pane, setPane] = React.useState('root');
+      const [library, setLibrary] = React.useState({
+        phase: 'idle',
+        data: undefined,
+        error: undefined,
+      });
+      const [catalog, setCatalog] = React.useState({
+        phase: 'loading',
+        skills: [],
+        error: undefined,
+      });
+      const [addOpen, setAddOpen] = React.useState(false);
+      const [skillsOpen, setSkillsOpen] = React.useState(false);
+      const [pendingRemove, setPendingRemove] = React.useState(undefined);
+      const [removeBusy, setRemoveBusy] = React.useState(false);
+      const [skillsBusy, setSkillsBusy] = React.useState(false);
+      const [skillsError, setSkillsError] = React.useState(undefined);
+      const [notice, setNotice] = React.useState(undefined);
+
+      const showNotice = React.useCallback((text) => {
+        noticeSeq.current += 1;
+        setNotice({ seq: noticeSeq.current, text });
+      }, []);
+
+      const loadLibrary = React.useCallback(async () => {
+        setLibrary((current) => ({
+          ...current,
+          phase: current.data === undefined ? 'loading' : current.phase,
+          error: undefined,
+        }));
+        try {
+          let data = await request('/prompt-library');
+          if (data?.initialized !== true) {
+            data = await request('/prompt-library', {
+              method: 'POST',
+              body: { op: 'seed', prompts: promptSeedEntries(t) },
+            });
+          }
+          setLibrary({ phase: 'ready', data, error: undefined });
+        } catch (problem) {
+          setLibrary((current) => ({
+            phase: current.data === undefined ? 'error' : 'ready',
+            data: current.data,
+            error: errorMessage(problem, t),
+          }));
+        }
+      }, [t]);
+
+      const loadCatalog = React.useCallback(async () => {
+        setCatalog((current) => ({ ...current, phase: 'loading', error: undefined }));
+        try {
+          const data = await request('/list', { query: { cwd } });
+          const available = Array.isArray(data.skills)
+            ? data.skills
+                .filter(
+                  (skill) =>
+                    skill !== null &&
+                    typeof skill === 'object' &&
+                    skill.userInvocable !== false,
+                )
+                .map((skill) => ({ name: skill.name, description: skill.description }))
+            : [];
+          setCatalog({ phase: 'ready', skills: available, error: undefined });
+        } catch (problem) {
+          setCatalog({ phase: 'error', skills: [], error: errorMessage(problem, t) });
+        }
+      }, [cwd, t]);
+
+      React.useEffect(() => {
+        void loadCatalog();
+      }, [loadCatalog]);
+
+      const composerInput = React.useCallback(() => {
+        const root = rootRef.current;
+        const scope = root === null ? document : (root.closest('[data-composer-seat]') ?? document);
+        return typeof scope.querySelector === 'function'
+          ? scope.querySelector('[data-composer-input]')
+          : null;
+      }, []);
+
+      const insertText = React.useCallback((text) => {
+        if (
+          inputActions === undefined ||
+          typeof inputActions.captureInsertion !== 'function' ||
+          typeof inputActions.insertText !== 'function'
+        ) {
+          showNotice(t('promptInsertFailed'));
+          return;
+        }
+        setMenuOpen(false);
+        setPane('root');
+        const input = composerInput();
+        const focused =
+          input !== null &&
+          (document.activeElement === input || input.contains(document.activeElement));
+        const apply = () => {
+          const span = inputActions.captureInsertion();
+          if (!inputActions.insertText(text, span)) {
+            showNotice(t('promptInsertFailed'));
+          }
+        };
+        if (focused) {
+          apply();
+          return;
+        }
+        if (input !== null && typeof input.focus === 'function') input.focus();
+        const coarse =
+          typeof window.matchMedia === 'function' &&
+          window.matchMedia('(pointer: coarse)').matches;
+        window.setTimeout(apply, coarse ? 300 : 0);
+      }, [composerInput, inputActions, showNotice, t]);
+
+      const saveSkills = React.useCallback(async (next) => {
+        if (skillsBusyRef.current || library.data === undefined) return;
+        skillsBusyRef.current = true;
+        setSkillsBusy(true);
+        setSkillsError(undefined);
+        const previous = library.data.skills ?? [];
+        setLibrary((current) => ({
+          ...current,
+          data: { ...current.data, skills: next },
+        }));
+        try {
+          const data = await request('/prompt-library', {
+            method: 'POST',
+            body: { op: 'setSkills', skills: next },
+          });
+          setLibrary({ phase: 'ready', data, error: undefined });
+        } catch (problem) {
+          setLibrary((current) => ({
+            ...current,
+            data: { ...current.data, skills: previous },
+          }));
+          setSkillsError(errorMessage(problem, t));
+        } finally {
+          skillsBusyRef.current = false;
+          setSkillsBusy(false);
+        }
+      }, [library.data, t]);
+
+      const confirmRemove = React.useCallback(async () => {
+        if (removeBusyRef.current || pendingRemove === undefined) return;
+        removeBusyRef.current = true;
+        setRemoveBusy(true);
+        try {
+          const data = await request('/prompt-library', {
+            method: 'POST',
+            body: { op: 'remove', id: pendingRemove.id },
+          });
+          setPendingRemove(undefined);
+          setLibrary({ phase: 'ready', data, error: undefined });
+          setMenuOpen(true);
+          setPane('root');
+        } catch (problem) {
+          setPendingRemove(undefined);
+          showNotice(errorMessage(problem, t));
+        } finally {
+          removeBusyRef.current = false;
+          setRemoveBusy(false);
+        }
+      }, [pendingRemove, showNotice, t]);
+
+      const toggleMenu = () => {
+        if (menuOpen) {
+          setMenuOpen(false);
+          setPane('root');
+          return;
+        }
+        setPane('root');
+        setMenuOpen(true);
+        void loadLibrary();
+      };
+
+      const handleSelect = (id) => {
+        if (id === 'action:retry') {
+          void loadLibrary();
+          return;
+        }
+        if (id === 'action:add') {
+          setMenuOpen(false);
+          setAddOpen(true);
+          return;
+        }
+        if (id === 'action:remove') {
+          setPane('remove');
+          return;
+        }
+        if (id === 'action:back') {
+          setPane('root');
+          return;
+        }
+        if (id === 'action:skills') {
+          setMenuOpen(false);
+          setSkillsError(undefined);
+          setSkillsOpen(true);
+          void loadCatalog();
+          return;
+        }
+        const prompts = library.data?.prompts ?? [];
+        if (id.startsWith('prompt:')) {
+          const prompt = prompts.find((item) => `prompt:${item.id}` === id);
+          if (prompt !== undefined) insertText(prompt.text);
+          return;
+        }
+        if (id.startsWith('skill:')) {
+          const name = id.slice('skill:'.length);
+          if (name !== '') insertText(`/${name} `);
+          return;
+        }
+        if (id.startsWith('remove:')) {
+          const prompt = prompts.find((item) => `remove:${item.id}` === id);
+          if (prompt !== undefined) {
+            setMenuOpen(false);
+            setPendingRemove(prompt);
+          }
+        }
+      };
+
+      const buildMenuItems = () => {
+        if (library.data === undefined) {
+          const items = [
+            {
+              type: 'label',
+              id: 'label:loading',
+              text: library.phase === 'error'
+                ? (library.error ?? t('errorGeneric'))
+                : t('loading'),
+            },
+          ];
+          if (library.phase === 'error') {
+            items.push({ id: 'action:retry', label: t('retry') });
+          }
+          return items;
+        }
+        const data = library.data;
+        if (pane === 'remove') {
+          return [
+            {
+              id: 'action:back',
+              label: t('promptBack'),
+              icon: h(IconChevronLeftOutlineRegular, { size: 14 }),
+            },
+            { type: 'separator', id: 'separator:remove-top' },
+            { type: 'label', id: 'label:remove', text: t('promptRemove') },
+            ...data.prompts.map((prompt) => ({
+              id: `remove:${prompt.id}`,
+              label: prompt.name,
+              danger: true,
+            })),
+          ];
+        }
+        const items = [
+          { type: 'label', id: 'label:prompts', text: t('promptSectionPrompts') },
+        ];
+        if (data.prompts.length === 0) {
+          items.push({ type: 'label', id: 'label:empty', text: t('promptEmpty') });
+        } else {
+          for (const prompt of data.prompts) {
+            items.push({ id: `prompt:${prompt.id}`, label: prompt.name });
+          }
+        }
+        const selectedNames = new Set(data.skills ?? []);
+        const menuSkills = catalog.skills.filter((skill) => selectedNames.has(skill.name));
+        if (menuSkills.length > 0) {
+          items.push({ type: 'separator', id: 'separator:skills' });
+          items.push({ type: 'label', id: 'label:skills', text: t('promptSectionSkills') });
+          for (const skill of menuSkills) {
+            items.push({
+              id: `skill:${skill.name}`,
+              label: skill.name,
+              icon: h(IconSkillOutlineRegular, { size: 14 }),
+            });
+          }
+        }
+        items.push({ type: 'separator', id: 'separator:actions' });
+        items.push({
+          id: 'action:add',
+          label: t('promptAdd'),
+          icon: h(IconPlusOutlineRegular, { size: 14 }),
+        });
+        if (data.prompts.length > 0) {
+          items.push({
+            id: 'action:remove',
+            label: t('promptRemove'),
+            icon: h(IconTrashOutlineRegular, { size: 14 }),
+          });
+        }
+        items.push({
+          id: 'action:skills',
+          label: t('promptChooseSkills'),
+          icon: h(IconSkillOutlineRegular, { size: 14 }),
+        });
+        if (library.error !== undefined) {
+          items.push({ type: 'separator', id: 'separator:error' });
+          items.push({ type: 'label', id: 'label:error', text: library.error });
+        }
+        return items;
+      };
+
+      return h(
+        React.Fragment,
+        null,
+        h(
+          'div',
+          {
+            ref: rootRef,
+            style: { display: 'contents' },
+            'data-skill-hub-prompt-menu': true,
+            onMouseDownCapture: (event) => {
+              if (event.button === 0) event.preventDefault();
+            },
+          },
+          h(Menu, {
+            open: menuOpen,
+            onClose: () => {
+              setMenuOpen(false);
+              setPane('root');
+            },
+            items: buildMenuItems(),
+            onSelect: handleSelect,
+            anchor: h(
+              Tooltip,
+              { label: t('promptButton'), side: 'top', portal: true },
+              h(
+                Button,
+                {
+                  variant: 'ghost',
+                  size: 'sm',
+                  style: styles.promptTrigger,
+                  'aria-label': t('promptButton'),
+                  'aria-haspopup': 'menu',
+                  'aria-expanded': menuOpen,
+                  onClick: toggleMenu,
+                },
+                h(IconListPenOutlineRegular, { size: 16 }),
+              ),
+            ),
+            align: 'start',
+            side: 'top',
+            portal: true,
+            maxVisibleRows: 12,
+          }),
+        ),
+        addOpen
+          ? h(PromptAddDialog, {
+              t,
+              onClose: () => setAddOpen(false),
+              onSaved: (data) => {
+                setAddOpen(false);
+                setLibrary({ phase: 'ready', data, error: undefined });
+                setMenuOpen(true);
+                setPane('root');
+              },
+            })
+          : null,
+        skillsOpen
+          ? h(PromptSkillsDialog, {
+              t,
+              catalog,
+              selected: library.data?.skills ?? [],
+              saving: skillsBusy,
+              error: skillsError,
+              onChange: saveSkills,
+              onRetry: () => {
+                void loadCatalog();
+              },
+              onClose: () => {
+                setSkillsOpen(false);
+                setSkillsError(undefined);
+              },
+            })
+          : null,
+        pendingRemove !== undefined
+          ? h(ConfirmDialog, {
+              title: t('promptRemove'),
+              message: t('promptRemoveMessage', { name: pendingRemove.name }),
+              confirmLabel: t('promptRemoveConfirm'),
+              t,
+              onClose: () => {
+                if (!removeBusy) setPendingRemove(undefined);
+              },
+              onConfirm: () => {
+                void confirmRemove();
+              },
+              busy: removeBusy,
+            })
+          : null,
+        notice !== undefined
+          ? h(Toast, {
+              key: notice.seq,
+              text: notice.text,
+              icon: h(IconWarningOutlineRegular, { size: 16 }),
+              onDone: () => setNotice(undefined),
+            })
+          : null,
+      );
+    }
+
     /** Seção de configurações deste bundle no painel de Plugins. */
     function BundleSettings(props) {
       const appCtx = props.ctx;
@@ -3319,6 +4004,18 @@ window.__ModuleLoader__.load({
         ctx.slots.register(
           { name: 'plugins.bundle.config', key: PACKAGE_NAME, locale: NS },
           (props) => h(BundleSettings, { ...(props || {}), ctx }),
+        ),
+      );
+      ctx.slots.inject('conversation.input.left', () =>
+        ctx.slots.register(
+          {
+            name: 'conversation.input.left',
+            id: PROMPT_MENU_ID,
+            order: 10,
+            locale: NS,
+            inject: () => ({ appCtx: ctx }),
+          },
+          PromptLibraryEntry,
         ),
       );
     }

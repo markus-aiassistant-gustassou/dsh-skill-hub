@@ -4,6 +4,21 @@ Enquanto a versão for 0.x, o formato do estado, das rotas e da interface ainda
 pode mudar sem aviso. A versão 1.0 só entra quando o uso diário estiver
 estável e o formato dos dados estiver congelado.
 
+## 0.4.0
+
+- Biblioteca de prompts no compositor do DSH, com botão próprio na fileira
+  esquerda do campo de mensagem. O menu nativo do DSH funciona em qualquer
+  acesso à interface, inclusive no navegador e no app, e usa a API oficial do
+  compositor para inserir texto sem enviar.
+- Adicionar prompts com nome e texto de várias linhas, remover com confirmação
+  e escolher quais skills aparecem no menu; escolher uma skill insere
+  `/nome-da-skill ` no rascunho.
+- Prompts e skills escolhidas ficam no host, em `prompts.json` separado do
+  estado do painel, com gravação atômica, validação e recusa de arquivo
+  corrompido sem sobrescrever.
+- Três prompts iniciais gravados uma única vez no idioma ativo; remover todos
+  nunca os recria.
+
 ## 0.3.0
 
 - Interface no padrão de plugins do DSH: átomos nativos, selects com busca,

@@ -112,11 +112,12 @@ test('registra os ids exatos do DSH e não tem seletor de idioma de interface', 
   assert.equal(CLIENT.includes('function storedLanguage'), false);
 });
 
-test('o módulo se registra com o nome do pacote e os três slots', () => {
+test('o módulo se registra com o nome do pacote e os quatro slots', () => {
   assert.match(CLIENT, /id: 'dsh-skill-hub'/);
   assert.match(CLIENT, /slots\.inject\('sidebar\.panellist'/);
   assert.match(CLIENT, /slots\.inject\('main'/);
   assert.match(CLIENT, /slots\.inject\('plugins\.bundle\.config'/);
+  assert.match(CLIENT, /slots\.inject\('conversation\.input\.left'/);
   assert.match(CLIENT, /return \{ inject: \['slots', 'locale'\], apply \};/);
 });
 
@@ -294,7 +295,14 @@ test('o factory registra slots, dicionários e o rótulo localizado da barra lat
     SegmentedTabs: stub(),
     SegmentedControl: stub(),
     Modal: stub(),
+    Toast: stub(),
     IconSettingsOutlineRegular: stub(),
+    IconListPenOutlineRegular: stub(),
+    IconPlusOutlineRegular: stub(),
+    IconTrashOutlineRegular: stub(),
+    IconSkillOutlineRegular: stub(),
+    IconChevronLeftOutlineRegular: stub(),
+    IconWarningOutlineRegular: stub(),
   };
   const plugin = definition.factory((specifier) => {
     if (specifier === 'react') return reactStub;
@@ -340,11 +348,13 @@ test('o factory registra slots, dicionários e o rótulo localizado da barra lat
   assert.deepEqual(Object.keys(registeredLocales[0].dicts), ['en', 'pt', 'es', 'zh']);
   assert.deepEqual(
     slots.map((entry) => entry.options.name),
-    ['sidebar.panellist', 'main', 'plugins.bundle.config'],
+    ['sidebar.panellist', 'main', 'plugins.bundle.config', 'conversation.input.left'],
   );
   assert.equal(slots[0].options.id, 'skill-hub');
   assert.equal(slots[1].options.key, 'skill-hub');
   assert.equal(slots[2].options.key, 'dsh-skill-hub');
+  assert.equal(slots[3].options.id, 'prompt-library');
+  assert.equal(slots[3].options.order, 10);
   assert.equal(label, en.panel);
 });
 

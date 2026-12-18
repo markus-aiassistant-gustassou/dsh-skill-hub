@@ -19,6 +19,7 @@ import { createSkill, removeSkill, setModelInvocable, updateSkill } from './lib/
 import { createTrash } from './lib/trash.js';
 import { applyStateOp, openStateStore } from './lib/state.js';
 import { importSkills } from './lib/import-skills.js';
+import { applyPromptOp, openPromptLibraryStore } from './lib/prompt-library.js';
 
 /** Lê a versão a cada montagem, para refletir o pacote em disco. */
 function readVersion() {
@@ -48,6 +49,7 @@ export function apply(ctx, applied) {
   const dshHome = process.env.DSH_HOME ?? join(homedir(), '.dsh');
   const agentsHome = process.env.DSH_AGENTS_HOME ?? join(homedir(), '.agents');
   const dataDir = config.dataDir !== '' ? config.dataDir : join(dshHome, 'dsh-skill-hub');
+  const promptLibrary = openPromptLibraryStore({ dir: dataDir });
 
   const deps = {
     version: readVersion(),
@@ -80,6 +82,9 @@ export function apply(ctx, applied) {
       overrides = next.options ?? {};
       return next;
     },
+    promptGet: () => promptLibrary.read(),
+    promptApply: async (body) =>
+      promptLibrary.update((draft) => applyPromptOp(draft, body)),
   };
 
   const trash = createTrash({ dir: join(dataDir, 'trash'), logger });

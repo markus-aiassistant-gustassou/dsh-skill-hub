@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
+import { CatalogError } from '../lib/catalog.js';
 import { PREFIX, createRoutes } from '../lib/routes.js';
 
 function makeRes() {
@@ -246,4 +247,75 @@ test('GET /skill-hub/config devolve o resumo editável', async () => {
   assert.equal(result.body.extraAgents, false);
   assert.equal(result.body.maxBodyBytes, 65536);
   assert.deepEqual(result.body.createTargets, []);
+});
+
+test('GET /skill-hub/prompt-library devolve a biblioteca', async () => {
+  const library = { version: 1, initialized: true, nextId: 2, prompts: [], skills: ['demo'] };
+  const handler = createRoutes(catalogDeps({ promptGet: async () => library }));
+  const result = await call(handler, makeReq('GET', `${PREFIX}/prompt-library`));
+  assert.equal(result.status, 200);
+  assert.deepEqual(result.body, library);
+  assert.equal(result.headers['Cache-Control'], 'no-store');
+});
+
+test('POST /skill-hub/prompt-library aplica a operação e devolve o estado', async () => {
+  const seen = [];
+  const deps = catalogDeps({
+    promptApply: async (body) => {
+      seen.push(body);
+      return { version: 1, initialized: true, nextId: 2, prompts: [{ id: '1', name: body.name, text: body.text }], skills: [] };
+    },
+  });
+  const handler = createRoutes(deps);
+  const req = makeReq('POST', `${PREFIX}/prompt-library`);
+  req[Symbol.asyncIterator] = async function* iterator() {
+    yield Buffer.from(JSON.stringify({ op: 'add', name: 'Revisar', text: 'Leia o código' }));
+  };
+  const result = await call(handler, req);
+  assert.equal(result.status, 200);
+  assert.equal(result.body.prompts[0].name, 'Revisar');
+  assert.deepEqual(seen, [{ op: 'add', name: 'Revisar', text: 'Leia o código' }]);
+});
+
+test('erros da biblioteca de prompts usam status próprios', async () => {
+  const corrupt = createRoutes(
+    catalogDeps({
+      promptApply: async () => {
+        throw new CatalogError('prompt-store-corrupt', 'arquivo quebrado');
+      },
+    }),
+  );
+  const req = makeReq('POST', `${PREFIX}/prompt-library`);
+  req[Symbol.asyncIterator] = async function* iterator() {
+    yield Buffer.from('{}');
+  };
+  const first = await call(corrupt, req);
+  assert.equal(first.status, 503);
+  assert.equal(first.body.error.code, 'prompt-store-corrupt');
+
+  const duplicate = createRoutes(
+    catalogDeps({
+      promptApply: async () => {
+        throw new CatalogError('duplicate', 'nome repetido');
+      },
+    }),
+  );
+  const duplicateReq = makeReq('POST', `${PREFIX}/prompt-library`);
+  duplicateReq[Symbol.asyncIterator] = async function* iterator() {
+    yield Buffer.from('{}');
+  };
+  const second = await call(duplicate, duplicateReq);
+  assert.equal(second.status, 409);
+  assert.equal(second.body.error.code, 'duplicate');
+});
+
+test('prompt-library recusa método não permitido e rota indisponível', async () => {
+  const handler = createRoutes(catalogDeps({ promptGet: async () => ({}), promptApply: async () => ({}) }));
+  const wrongMethod = await call(handler, makeReq('DELETE', `${PREFIX}/prompt-library`));
+  assert.equal(wrongMethod.status, 405);
+  assert.equal(wrongMethod.headers.Allow, 'GET, POST');
+
+  const missing = createRoutes(catalogDeps());
+  const get = await call(missing, makeReq('GET', `${PREFIX}/prompt-library`));
+  assert.equal(get.status, 501);
 });
