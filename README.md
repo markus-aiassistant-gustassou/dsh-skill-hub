@@ -32,7 +32,7 @@ rede e sem dependências de tempo de execução.
   e no app. O menu lista os prompts salvos e as skills escolhidas, sem enviar
   nada: escolher um prompt insere o texto no rascunho e escolher uma skill
   insere `/nome-da-skill `. É possível adicionar prompts com nome e texto de
-  várias linhas, remover com confirmação e escolher, entre as skills que o
+  várias linhas, editar nome e texto de prompts salvos, remover com confirmação e escolher, entre as skills que o
   usuário pode invocar na sessão, quais aparecem no menu. Os três prompts
   iniciais são gravados uma vez no idioma ativo e não voltam depois de
   removidos.

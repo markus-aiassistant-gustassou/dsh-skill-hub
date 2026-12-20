@@ -4,6 +4,15 @@ Enquanto a versão for 0.x, o formato do estado, das rotas e da interface ainda
 pode mudar sem aviso. A versão 1.0 só entra quando o uso diário estiver
 estável e o formato dos dados estiver congelado.
 
+## 0.4.1
+
+- Opção **Editar prompt** no menu da biblioteca do compositor, entre
+  **Adicionar prompt** e **Remover prompt**: lista os prompts salvos, abre o
+  formulário preenchido com nome e texto atuais e grava a alteração pelo novo
+  op `update` do host, mantendo id e posição do prompt na lista. As mesmas
+  validações do cadastro valem, com o nome do próprio prompt fora da checagem
+  de duplicado.
+
 ## 0.4.0
 
 - Biblioteca de prompts no compositor do DSH, com botão próprio na fileira

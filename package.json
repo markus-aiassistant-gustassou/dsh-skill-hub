@@ -1,6 +1,6 @@
 {
   "name": "dsh-skill-hub",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "private": true,
   "description": "Central de Skills: um painel único para listar, ligar, ler, criar, editar, importar e organizar as skills do DSH.",
   "type": "module",

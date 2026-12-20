@@ -111,6 +111,46 @@ test('adicionar e remover mantém ids e ordem de criação', async () => {
   );
 });
 
+test('editar mantém id e posição, aceita o mesmo nome e troca nome e texto', async () => {
+  const { store: library } = store();
+  await library.update((draft) => applyPromptOp(draft, { op: 'seed', prompts: seeds }));
+
+  const sameName = await library.update((draft) =>
+    applyPromptOp(draft, { op: 'update', id: '2', name: 'Prompt 2', text: 'Texto novo do prompt 2' }),
+  );
+  assert.deepEqual(sameName.prompts.map((prompt) => prompt.id), ['1', '2', '3']);
+  assert.equal(sameName.prompts[1].text, 'Texto novo do prompt 2');
+
+  const renamed = await library.update((draft) =>
+    applyPromptOp(draft, { op: 'update', id: '2', name: '  Revisar diff ', text: 'Leia e revise' }),
+  );
+  assert.deepEqual(renamed.prompts.map((prompt) => prompt.name), ['Prompt 1', 'Revisar diff', 'Prompt 3']);
+  assert.equal(renamed.prompts[1].id, '2');
+  assert.equal(renamed.nextId, 4);
+});
+
+test('editar recusa nome de outro prompt, id desconhecido e id vazio sem alterar a lista', async () => {
+  const { store: library } = store();
+  const seeded = await library.update((draft) => applyPromptOp(draft, { op: 'seed', prompts: seeds }));
+  expectCode(
+    () => applyPromptOp(structuredClone(seeded), { op: 'update', id: '2', name: 'prompt 1', text: 'x' }),
+    'duplicate',
+  );
+  expectCode(
+    () => applyPromptOp(structuredClone(seeded), { op: 'update', id: '99', name: 'Novo', text: 'x' }),
+    'not-found',
+  );
+  expectCode(
+    () => applyPromptOp(structuredClone(seeded), { op: 'update', id: '', name: 'Novo', text: 'x' }),
+    'bad-request',
+  );
+  expectCode(
+    () => applyPromptOp(structuredClone(seeded), { op: 'update', id: '2', name: 'Prompt 2', text: '' }),
+    'text-empty',
+  );
+  assert.deepEqual((await library.read()).prompts, seeded.prompts);
+});
+
 test('importar pula repetidos, inválidos e respeita o limite', () => {
   const state = emptyPromptLibrary();
   state.prompts.push({ id: '1', name: 'Existente', text: 'texto' });

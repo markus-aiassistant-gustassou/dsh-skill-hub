@@ -34,6 +34,7 @@ window.__ModuleLoader__.load({
       IconSkillOutlineRegular,
       IconChevronLeftOutlineRegular,
       IconWarningOutlineRegular,
+      IconEditOutlineRegular,
     } = require('@deepseek-ai/dsh-client-ui-primitives/client');
     const h = React.createElement;
 
@@ -221,6 +222,7 @@ window.__ModuleLoader__.load({
       promptSectionSkills: 'Skills',
       promptEmpty: 'No prompts saved',
       promptAdd: 'Add prompt',
+      promptEdit: 'Edit prompt',
       promptRemove: 'Remove prompt',
       promptChooseSkills: 'Choose skills',
       promptBack: 'Back',
@@ -413,6 +415,7 @@ window.__ModuleLoader__.load({
       promptSectionSkills: 'Skills',
       promptEmpty: 'Nenhum prompt salvo',
       promptAdd: 'Adicionar prompt',
+      promptEdit: 'Editar prompt',
       promptRemove: 'Remover prompt',
       promptChooseSkills: 'Escolher skills',
       promptBack: 'Voltar',
@@ -605,6 +608,7 @@ window.__ModuleLoader__.load({
       promptSectionSkills: 'Skills',
       promptEmpty: 'No hay prompts guardados',
       promptAdd: 'Añadir prompt',
+      promptEdit: 'Editar prompt',
       promptRemove: 'Quitar prompt',
       promptChooseSkills: 'Elegir skills',
       promptBack: 'Volver',
@@ -797,6 +801,7 @@ window.__ModuleLoader__.load({
       promptSectionSkills: '技能',
       promptEmpty: '尚未保存提示词',
       promptAdd: '添加提示词',
+      promptEdit: '编辑提示词',
       promptRemove: '移除提示词',
       promptChooseSkills: '选择技能',
       promptBack: '返回',
@@ -2713,11 +2718,12 @@ window.__ModuleLoader__.load({
       ];
     }
 
-    /** Formulário de um prompt novo. */
+    /** Formulário de prompt: novo quando não recebe prompt, edição quando recebe. */
     function PromptAddDialog(props) {
-      const { t, onClose, onSaved } = props;
-      const [name, setName] = React.useState('');
-      const [text, setText] = React.useState('');
+      const { t, onClose, onSaved, prompt } = props;
+      const editing = prompt !== undefined && prompt !== null;
+      const [name, setName] = React.useState(editing ? prompt.name : '');
+      const [text, setText] = React.useState(editing ? prompt.text : '');
       const [phase, setPhase] = React.useState('idle');
       const [error, setError] = React.useState(undefined);
 
@@ -2733,7 +2739,7 @@ window.__ModuleLoader__.load({
         try {
           const data = await request('/prompt-library', {
             method: 'POST',
-            body: { op: 'add', name, text },
+            body: editing ? { op: 'update', id: prompt.id, name, text } : { op: 'add', name, text },
           });
           onSaved(data);
         } catch (problem) {
@@ -2747,7 +2753,7 @@ window.__ModuleLoader__.load({
         {
           open: true,
           onClose: close,
-          title: t('promptAdd'),
+          title: editing ? t('promptEdit') : t('promptAdd'),
           closeLabel: t('close'),
           footer: h(
             React.Fragment,
@@ -2880,6 +2886,7 @@ window.__ModuleLoader__.load({
       });
       const [addOpen, setAddOpen] = React.useState(false);
       const [skillsOpen, setSkillsOpen] = React.useState(false);
+      const [pendingEdit, setPendingEdit] = React.useState(undefined);
       const [pendingRemove, setPendingRemove] = React.useState(undefined);
       const [removeBusy, setRemoveBusy] = React.useState(false);
       const [skillsBusy, setSkillsBusy] = React.useState(false);
@@ -3046,8 +3053,13 @@ window.__ModuleLoader__.load({
           return;
         }
         if (id === 'action:add') {
+          setPendingEdit(undefined);
           setMenuOpen(false);
           setAddOpen(true);
+          return;
+        }
+        if (id === 'action:edit') {
+          setPane('edit');
           return;
         }
         if (id === 'action:remove') {
@@ -3076,6 +3088,15 @@ window.__ModuleLoader__.load({
           if (name !== '') insertText(`/${name} `);
           return;
         }
+        if (id.startsWith('edit:')) {
+          const prompt = prompts.find((item) => `edit:${item.id}` === id);
+          if (prompt !== undefined) {
+            setPendingEdit(prompt);
+            setMenuOpen(false);
+            setAddOpen(true);
+          }
+          return;
+        }
         if (id.startsWith('remove:')) {
           const prompt = prompts.find((item) => `remove:${item.id}` === id);
           if (prompt !== undefined) {
@@ -3102,6 +3123,21 @@ window.__ModuleLoader__.load({
           return items;
         }
         const data = library.data;
+        if (pane === 'edit') {
+          return [
+            {
+              id: 'action:back',
+              label: t('promptBack'),
+              icon: h(IconChevronLeftOutlineRegular, { size: 14 }),
+            },
+            { type: 'separator', id: 'separator:edit-top' },
+            { type: 'label', id: 'label:edit', text: t('promptEdit') },
+            ...data.prompts.map((prompt) => ({
+              id: `edit:${prompt.id}`,
+              label: prompt.name,
+            })),
+          ];
+        }
         if (pane === 'remove') {
           return [
             {
@@ -3148,6 +3184,11 @@ window.__ModuleLoader__.load({
           icon: h(IconPlusOutlineRegular, { size: 14 }),
         });
         if (data.prompts.length > 0) {
+          items.push({
+            id: 'action:edit',
+            label: t('promptEdit'),
+            icon: h(IconEditOutlineRegular, { size: 14 }),
+          });
           items.push({
             id: 'action:remove',
             label: t('promptRemove'),
@@ -3213,9 +3254,14 @@ window.__ModuleLoader__.load({
         addOpen
           ? h(PromptAddDialog, {
               t,
-              onClose: () => setAddOpen(false),
+              prompt: pendingEdit,
+              onClose: () => {
+                setAddOpen(false);
+                setPendingEdit(undefined);
+              },
               onSaved: (data) => {
                 setAddOpen(false);
+                setPendingEdit(undefined);
                 setLibrary({ phase: 'ready', data, error: undefined });
                 setMenuOpen(true);
                 setPane('root');

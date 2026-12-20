@@ -39,6 +39,11 @@ test('a biblioteca de prompts usa a API oficial do compositor e referências de 
   assert.match(CLIENT, /request\('\/prompt-library'/);
   assert.match(CLIENT, /op: 'seed'/);
   assert.match(CLIENT, /op: 'setSkills'/);
+  assert.match(CLIENT, /op: 'update'/);
+  assert.match(CLIENT, /id: 'action:edit'/);
+  assert.match(CLIENT, /`edit:\$\{prompt\.id\}`/);
+  assert.match(CLIENT, /pane === 'edit'/);
+  assert.match(CLIENT, /t\('promptEdit'\)/);
   assert.match(CLIENT, /onMouseDownCapture/);
   assert.match(CLIENT, /data-composer-input/);
   for (const forbidden of ['execCommand', 'promptLibrarySelect', '__dshPrompts', 'insertLineBreak']) {
